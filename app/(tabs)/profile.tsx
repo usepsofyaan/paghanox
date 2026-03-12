@@ -1,20 +1,15 @@
 import { useRouter } from "expo-router";
-import { onAuthStateChanged, signOut, User } from "firebase/auth";
-import { useEffect, useState } from "react";
+import { signOut } from "firebase/auth";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useSelector } from "react-redux";
 import { auth } from "../../lib/firebase";
+import { RootState } from "../../redux/store";
 
 export default function ProfileScreen() {
-  const [user, setUser] = useState<User | null>(null);
   const router = useRouter();
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-    });
-
-    return unsubscribe;
-  }, []);
+  // ambil user dari redux
+  const user = useSelector((state: RootState) => state.auth.user);
 
   const handleLogout = async () => {
     await signOut(auth);
@@ -41,11 +36,11 @@ export default function ProfileScreen() {
           <>
             <Text style={styles.title}>Anda belum login</Text>
 
-            <TouchableOpacity style={styles.signinBtn} onPress={() => router.push("../signin")}>
+            <TouchableOpacity style={styles.signinBtn} onPress={() => router.push("/signin")}>
               <Text style={styles.btnText}>Sign In</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.signupBtn} onPress={() => router.push("../signup")}>
+            <TouchableOpacity style={styles.signupBtn} onPress={() => router.push("/signup")}>
               <Text style={styles.btnText}>Sign Up</Text>
             </TouchableOpacity>
           </>
