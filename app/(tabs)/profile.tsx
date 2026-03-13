@@ -3,7 +3,7 @@ import { signOut } from "firebase/auth";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSelector } from "react-redux";
 import { auth } from "../../lib/firebase";
-import { RootState } from "../../redux/store";
+import { RootState } from "../../redux/index";
 
 export default function ProfileScreen() {
   const router = useRouter();

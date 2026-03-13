@@ -3,7 +3,7 @@ import { StatusBar } from "expo-status-bar";
 import "react-native-reanimated";
 import { Provider } from "react-redux";
 import useAuthListener from "../hooks/useAuthListener";
-import { store } from "../redux/store";
+import { store } from "../redux";
 
 import { useColorScheme } from "@/hooks/use-color-scheme";
 
