@@ -4,6 +4,7 @@ import { child, get, ref, set } from "firebase/database";
 import { useState } from "react";
 import { ActivityIndicator, Alert, Button, TextInput, View } from "react-native";
 import { auth, db } from "../lib/firebase";
+
 export default function SignupScreen() {
   const router = useRouter();
   const [namaLengkap, setNamaLengkap] = useState("");
@@ -12,6 +13,7 @@ export default function SignupScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+
   const validateForm = () => {
     if (!namaLengkap.trim()) {
       Alert.alert("Error", "Nama lengkap wajib diisi");
@@ -36,6 +38,7 @@ export default function SignupScreen() {
     }
     return true;
   };
+
   const checkUsernameExists = async () => {
     const snapshot = await get(child(ref(db), "users"));
     if (snapshot.exists()) {
@@ -45,6 +48,7 @@ export default function SignupScreen() {
     }
     return false;
   };
+
   const handleSignup = async () => {
     if (!validateForm()) return;
     try {
@@ -85,15 +89,15 @@ export default function SignupScreen() {
       setLoading(false);
     }
   };
+
   return (
     <View style={{ flex: 1, justifyContent: "center", padding: 20 }}>
-      {" "}
-      <TextInput placeholder="Nama Lengkap" value={namaLengkap} onChangeText={setNamaLengkap} style={{ borderWidth: 1, marginBottom: 10, padding: 10 }} />{" "}
-      <TextInput placeholder="Username" autoCapitalize="none" value={username} onChangeText={setUsername} style={{ borderWidth: 1, marginBottom: 10, padding: 10 }} />{" "}
-      <TextInput placeholder="No HP" keyboardType="phone-pad" value={noHP} onChangeText={setNoHP} style={{ borderWidth: 1, marginBottom: 10, padding: 10 }} />{" "}
-      <TextInput placeholder="Email" autoCapitalize="none" keyboardType="email-address" value={email} onChangeText={setEmail} style={{ borderWidth: 1, marginBottom: 10, padding: 10 }} />{" "}
-      <TextInput placeholder="Password" secureTextEntry value={password} onChangeText={setPassword} style={{ borderWidth: 1, marginBottom: 20, padding: 10 }} />{" "}
-      {loading ? <ActivityIndicator size="large" /> : <Button title="Sign Up" onPress={handleSignup} />}{" "}
+      <TextInput placeholder="Nama Lengkap" value={namaLengkap} onChangeText={setNamaLengkap} style={{ borderWidth: 1, marginBottom: 10, padding: 10 }} />
+      <TextInput placeholder="Username" autoCapitalize="none" value={username} onChangeText={setUsername} style={{ borderWidth: 1, marginBottom: 10, padding: 10 }} />
+      <TextInput placeholder="No HP" keyboardType="phone-pad" value={noHP} onChangeText={setNoHP} style={{ borderWidth: 1, marginBottom: 10, padding: 10 }} />
+      <TextInput placeholder="Email" autoCapitalize="none" keyboardType="email-address" value={email} onChangeText={setEmail} style={{ borderWidth: 1, marginBottom: 10, padding: 10 }} />
+      <TextInput placeholder="Password" secureTextEntry value={password} onChangeText={setPassword} style={{ borderWidth: 1, marginBottom: 20, padding: 10 }} />
+      {loading ? <ActivityIndicator size="large" /> : <Button title="Sign Up" onPress={handleSignup} />}
     </View>
   );
 }

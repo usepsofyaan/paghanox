@@ -1,9 +1,8 @@
-import { useSelector } from "react-redux";
-import { RootState } from "../../redux";
-
 import { Ionicons } from "@expo/vector-icons";
 import React, { useMemo } from "react";
 import { FlatList, Image, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useSelector } from "react-redux";
+import { RootState } from "../../redux";
 
 type Role = "buyer" | "seller" | "courier";
 type IoniconName = React.ComponentProps<typeof Ionicons>["name"];
@@ -55,7 +54,7 @@ export default function HomeScreen() {
         <View style={styles.header}>
           <View>
             <Text style={styles.greeting}>Selamat Datang</Text>
-            <Text style={styles.userName}>{user?.email}</Text>
+            <Text style={styles.userName}>{user?.namaLengkap || "Pengguna"}</Text>
           </View>
 
           <View style={styles.headerRight}>

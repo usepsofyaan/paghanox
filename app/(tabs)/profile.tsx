@@ -25,7 +25,7 @@ export default function ProfileScreen() {
         {user ? (
           <>
             <Text style={styles.title}>Akun Anda</Text>
-
+            <Text style={styles.title}>{user.namaLengkap ?? "Pengguna"}</Text>
             <Text style={styles.email}>{user.email}</Text>
 
             <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
