@@ -19,6 +19,8 @@ function AppContent() {
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="modal" options={{ presentation: "modal", title: "Modal" }} />
       <Stack.Screen name="seller/dashboard" options={{ headerShown: false }} />
+      <Stack.Screen name="seller/seller-products" options={{ headerShown: false }} />
+      <Stack.Screen name="seller/add-products" options={{ headerShown: false }} />
     </Stack>
   );
 }

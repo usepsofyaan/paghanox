@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+import { Href, useRouter } from "expo-router";
 import { signOut } from "firebase/auth";
 import { get, ref } from "firebase/database";
 import { useEffect } from "react";
@@ -31,27 +31,14 @@ export default function SellerDashboard() {
     }
   }, []);
 
-  const menus = [
-    {
-      title: "Tambah Produk",
-      route: "/seller/add-product",
-      icon: "📦",
-    },
-    {
-      title: "Pesanan Masuk",
-      route: "/seller/orders",
-      icon: "🧾",
-    },
-    {
-      title: "Statistik Penjualan",
-      route: "/seller/statistic",
-      icon: "📊",
-    },
-    {
-      title: "Pengaturan Toko",
-      route: "/seller/settings",
-      icon: "⚙️",
-    },
+  type MenuRoute = Href;
+
+  const menus: { title: string; route: MenuRoute; icon: string }[] = [
+    { title: "Tambah Produk", route: "/seller/add-products" as Href, icon: "📦" },
+    { title: "Daftar Produk", route: "/seller/seller-products" as Href, icon: "📦" },
+    { title: "Pesanan Masuk", route: "/seller/orders" as Href, icon: "🧾" },
+    { title: "Statistik Penjualan", route: "/seller/statistic" as Href, icon: "📊" },
+    { title: "Pengaturan Toko", route: "/seller/settings" as Href, icon: "⚙️" },
   ];
 
   const handleLogout = async () => {
@@ -75,7 +62,7 @@ export default function SellerDashboard() {
 
         <View style={styles.grid}>
           {menus.map((item, index) => (
-            <TouchableOpacity key={index} style={styles.card} onPress={() => router.push(item.route as any)}>
+            <TouchableOpacity key={index} style={styles.card} onPress={() => router.push(item.route)}>
               <Text style={styles.icon}>{item.icon}</Text>
               <Text style={styles.cardTitle}>{item.title}</Text>
             </TouchableOpacity>
