@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import { signOut } from "firebase/auth";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { get, getDatabase, ref } from "firebase/database";
+import { Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSelector } from "react-redux";
 import { auth } from "../../lib/firebase";
 import { RootState } from "../../redux/index";
@@ -10,6 +11,34 @@ export default function ProfileScreen() {
 
   // ambil user dari redux
   const user = useSelector((state: RootState) => state.auth.user);
+
+  const handleMulaiJualan = async () => {
+    const user = auth.currentUser;
+
+    if (!user) {
+      Alert.alert("Error", "User tidak ditemukan");
+      return;
+    }
+
+    try {
+      const db = getDatabase();
+      const snapshot = await get(ref(db, "users/" + user.uid));
+
+      if (snapshot.exists()) {
+        const data = snapshot.val();
+
+        if (data.role === "seller") {
+          router.push("/seller/dashboard");
+        } else {
+          router.push("/seller/sell");
+        }
+      } else {
+        router.push("/seller/sell");
+      }
+    } catch (error) {
+      Alert.alert("Error", "Gagal mengambil data user");
+    }
+  };
 
   const handleLogout = async () => {
     await signOut(auth);
@@ -30,6 +59,9 @@ export default function ProfileScreen() {
 
             <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
               <Text style={styles.btnText}>Logout</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.sellBtn} onPress={handleMulaiJualan}>
+              <Text style={styles.btnText}>Mulai Jualan</Text>
             </TouchableOpacity>
           </>
         ) : (
@@ -117,6 +149,14 @@ const styles = StyleSheet.create({
 
   logoutBtn: {
     backgroundColor: "#EF4444",
+    width: "100%",
+    padding: 14,
+    borderRadius: 10,
+    alignItems: "center",
+  },
+
+  sellBtn: {
+    backgroundColor: "#10B981",
     width: "100%",
     padding: 14,
     borderRadius: 10,
