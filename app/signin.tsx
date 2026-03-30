@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { useState } from "react";
-import { Button, TextInput, View } from "react-native";
+import { Alert, Button, TextInput, View } from "react-native";
 import { auth } from "../lib/firebase";
 
 export default function SigninScreen() {
@@ -14,7 +14,7 @@ export default function SigninScreen() {
       await signInWithEmailAndPassword(auth, email, password);
       router.replace("/profile");
     } catch (error: any) {
-      alert(error.message);
+      Alert.alert("Error", "Username atau password salah");
     }
   };
 
