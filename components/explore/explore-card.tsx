@@ -1,0 +1,129 @@
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+
+export default function ExploreCard({ item }: any) {
+  return (
+    <TouchableOpacity style={styles.card} activeOpacity={0.75}>
+      {/* Thumbnail */}
+      <View style={[styles.thumbnail, { backgroundColor: item.thumbBg ?? "#2D1B69" }]}>
+        <Text style={styles.emoji}>{item.emoji ?? "🍽️"}</Text>
+      </View>
+
+      {/* Info */}
+      <View style={styles.info}>
+        <View style={styles.topRow}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.title} numberOfLines={1}>
+              {item.title}
+            </Text>
+            <Text style={styles.location} numberOfLines={1}>
+              {item.location}
+              {item.distance ? ` · ${item.distance}` : ""}
+            </Text>
+          </View>
+          <View style={styles.ratingBadge}>
+            <Text style={styles.ratingStar}>★</Text>
+            <Text style={styles.ratingText}>{item.rating ?? "4.8"}</Text>
+          </View>
+        </View>
+
+        <View style={styles.bottomRow}>
+          <View>
+            {item.originalPrice && <Text style={styles.originalPrice}>Rp {item.originalPrice.toLocaleString("id-ID")}</Text>}
+            <Text style={styles.price}>Rp {(item.price ?? 0).toLocaleString("id-ID")}</Text>
+          </View>
+          <TouchableOpacity style={styles.addBtn} activeOpacity={0.8}>
+            <Text style={styles.addBtnText}>+</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    backgroundColor: "#16161F",
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "#252535",
+    flexDirection: "row",
+    overflow: "hidden",
+    marginBottom: 12,
+  },
+  thumbnail: {
+    width: 90,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  emoji: {
+    fontSize: 36,
+  },
+  info: {
+    flex: 1,
+    padding: 12,
+  },
+  topRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    gap: 8,
+  },
+  title: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#F0F0FF",
+  },
+  location: {
+    fontSize: 12,
+    color: "#6B6B7E",
+    marginTop: 3,
+  },
+  ratingBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#1A2E1A",
+    borderRadius: 6,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    gap: 3,
+  },
+  ratingStar: {
+    fontSize: 11,
+    color: "#4ADE80",
+  },
+  ratingText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#4ADE80",
+  },
+  bottomRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: 10,
+  },
+  originalPrice: {
+    fontSize: 11,
+    color: "#6B6B7E",
+    textDecorationLine: "line-through",
+  },
+  price: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#6C5CE7",
+  },
+  addBtn: {
+    width: 28,
+    height: 28,
+    backgroundColor: "#6C5CE7",
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  addBtnText: {
+    color: "#fff",
+    fontSize: 20,
+    lineHeight: 24,
+    fontWeight: "400",
+  },
+});

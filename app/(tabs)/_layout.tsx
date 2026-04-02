@@ -44,7 +44,12 @@ export default function TabLayout() {
             tabBarIcon: ({ focused }) => <TabItem icon="house.fill" label="Home" focused={focused} color={theme.tint} />,
           }}
         />
-
+        <Tabs.Screen
+          name="explore"
+          options={{
+            tabBarIcon: ({ focused }) => <TabItem icon="magnifyingglass" label="Explore" focused={focused} color={theme.tint} />,
+          }}
+        />
         <Tabs.Screen
           name="profile"
           options={{
