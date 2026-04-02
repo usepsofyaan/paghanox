@@ -276,7 +276,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#F0FAF4",
-    marginTop: StatusBar.currentHeight || 0,
   },
 
   /* ---- HEADER ---- */
