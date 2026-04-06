@@ -36,7 +36,7 @@ export default function SellerDashboard() {
   const menus: { title: string; route: MenuRoute; icon: string }[] = [
     { title: "Tambah Produk", route: "/seller/add-products" as Href, icon: "📦" },
     { title: "Daftar Produk", route: "/seller/seller-products" as Href, icon: "📦" },
-    { title: "Pesanan Masuk", route: "/seller/orders" as Href, icon: "🧾" },
+    { title: "Pesanan Masuk", route: "/seller/orders/orders-screen" as Href, icon: "🧾" },
     { title: "Statistik Penjualan", route: "/seller/statistic" as Href, icon: "📊" },
     { title: "Pengaturan Toko", route: "/seller/settings" as Href, icon: "⚙️" },
   ];
