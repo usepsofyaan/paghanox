@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Dimensions, FlatList, Image, ImageSourcePropType, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useSelector } from "react-redux";
@@ -29,6 +29,11 @@ type FeedItem = {
 export default function HomeScreen() {
   const user = useSelector((state: RootState) => state.auth.user);
   const role: Role = "buyer";
+
+  // Saldo state
+  const saldo = user?.saldo ?? 850000; // ambil dari Redux / Firestore
+  const [saldoVisible, setSaldoVisible] = useState(false);
+  const formatRupiah = (amount: number) => "Rp " + amount.toLocaleString("id-ID", { minimumFractionDigits: 0 });
 
   // Animated values
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -173,24 +178,53 @@ export default function HomeScreen() {
           </TouchableOpacity>
         </Animated.View>
 
-        {/* ===== STATS BANNER ===== */}
-        <Animated.View style={[styles.statsBanner, { opacity: fadeAnim, transform: [{ scale: scaleAnim }] }]}>
-          <View style={styles.statsBg}>
-            <View style={styles.statsRow}>
-              <View style={styles.statItem}>
-                <Text style={styles.statValue}>128</Text>
-                <Text style={styles.statLabel}>Produk</Text>
+        {/* ===== SALDO CARD ===== */}
+        <Animated.View style={[styles.saldoCard, { opacity: fadeAnim, transform: [{ scale: scaleAnim }] }]}>
+          {/* Decorative circles */}
+          <View style={styles.saldoCircle1} />
+          <View style={styles.saldoCircle2} />
+
+          {/* Top Row */}
+          <View style={styles.saldoTopRow}>
+            <View style={styles.saldoBadge}>
+              <Ionicons name="wallet-outline" size={13} color="#A7F3D0" />
+              <Text style={styles.saldoBadgeText}>Paghanox Pay</Text>
+            </View>
+            <TouchableOpacity onPress={() => setSaldoVisible(!saldoVisible)} style={styles.eyeBtn}>
+              <Ionicons name={saldoVisible ? "eye-outline" : "eye-off-outline"} size={18} color="rgba(255,255,255,0.85)" />
+            </TouchableOpacity>
+          </View>
+
+          {/* Saldo Amount */}
+          <Text style={styles.saldoLabel}>Saldo Kamu</Text>
+          <Text style={styles.saldoAmount}>{saldoVisible ? formatRupiah(saldo) : "Rp ••••••••"}</Text>
+
+          {/* Divider */}
+          <View style={styles.saldoLine} />
+
+          {/* Bottom Row: Stats + Actions */}
+          <View style={styles.saldoBottomRow}>
+            <View style={styles.saldoStats}>
+              <View style={styles.saldoStatItem}>
+                <Text style={styles.saldoStatValue}>24</Text>
+                <Text style={styles.saldoStatLabel}>Transaksi</Text>
               </View>
-              <View style={styles.statDivider} />
-              <View style={styles.statItem}>
-                <Text style={styles.statValue}>24</Text>
-                <Text style={styles.statLabel}>Transaksi</Text>
+              <View style={styles.saldoStatDivider} />
+              <View style={styles.saldoStatItem}>
+                <Text style={styles.saldoStatValue}>4.9 ⭐</Text>
+                <Text style={styles.saldoStatLabel}>Rating</Text>
               </View>
-              <View style={styles.statDivider} />
-              <View style={styles.statItem}>
-                <Text style={styles.statValue}>4.9⭐</Text>
-                <Text style={styles.statLabel}>Rating</Text>
-              </View>
+            </View>
+
+            <View style={styles.saldoActions}>
+              <TouchableOpacity style={styles.saldoActionBtn}>
+                <Ionicons name="add-circle-outline" size={16} color="#0F9D58" />
+                <Text style={styles.saldoActionText}>Top Up</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={[styles.saldoActionBtn, { marginLeft: 8 }]}>
+                <Ionicons name="arrow-up-circle-outline" size={16} color="#0F9D58" />
+                <Text style={styles.saldoActionText}>Tarik</Text>
+              </TouchableOpacity>
             </View>
           </View>
         </Animated.View>
@@ -390,41 +424,129 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
 
-  /* ---- STATS BANNER ---- */
-  statsBanner: {
+  /* ---- SALDO CARD ---- */
+  saldoCard: {
     marginHorizontal: 20,
     marginTop: 20,
-    borderRadius: 20,
-    overflow: "hidden",
-  },
-  statsBg: {
+    borderRadius: 24,
     backgroundColor: "#0F9D58",
     padding: 20,
-    borderRadius: 20,
+    overflow: "hidden",
+    shadowColor: "#0F9D58",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.45,
+    shadowRadius: 16,
+    elevation: 10,
   },
-  statsRow: {
+  saldoCircle1: {
+    position: "absolute",
+    width: 160,
+    height: 160,
+    borderRadius: 80,
+    backgroundColor: "rgba(255,255,255,0.07)",
+    top: -50,
+    right: -30,
+  },
+  saldoCircle2: {
+    position: "absolute",
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    backgroundColor: "rgba(255,255,255,0.05)",
+    bottom: -20,
+    left: 20,
+  },
+  saldoTopRow: {
     flexDirection: "row",
-    justifyContent: "space-around",
+    justifyContent: "space-between",
     alignItems: "center",
+    marginBottom: 14,
   },
-  statItem: {
+  saldoBadge: {
+    flexDirection: "row",
     alignItems: "center",
+    backgroundColor: "rgba(255,255,255,0.15)",
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 20,
+    gap: 5,
   },
-  statValue: {
-    fontSize: 22,
+  saldoBadgeText: {
+    color: "#A7F3D0",
+    fontSize: 12,
+    fontWeight: "700",
+    letterSpacing: 0.3,
+  },
+  eyeBtn: {
+    padding: 4,
+  },
+  saldoLabel: {
+    fontSize: 12,
+    color: "rgba(255,255,255,0.7)",
+    marginBottom: 4,
+    fontWeight: "500",
+  },
+  saldoAmount: {
+    fontSize: 28,
     fontWeight: "800",
     color: "white",
     letterSpacing: -0.5,
+    marginBottom: 16,
   },
-  statLabel: {
-    fontSize: 12,
-    color: "rgba(255,255,255,0.75)",
-    marginTop: 3,
+  saldoLine: {
+    height: 1,
+    backgroundColor: "rgba(255,255,255,0.2)",
+    marginBottom: 14,
   },
-  statDivider: {
+  saldoBottomRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  saldoStats: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  saldoStatItem: {
+    alignItems: "center",
+  },
+  saldoStatValue: {
+    fontSize: 15,
+    fontWeight: "800",
+    color: "white",
+  },
+  saldoStatLabel: {
+    fontSize: 11,
+    color: "rgba(255,255,255,0.65)",
+    marginTop: 2,
+  },
+  saldoStatDivider: {
     width: 1,
-    height: 36,
-    backgroundColor: "rgba(255,255,255,0.25)",
+    height: 28,
+    backgroundColor: "rgba(255,255,255,0.2)",
+  },
+  saldoActions: {
+    flexDirection: "row",
+  },
+  saldoActionBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "white",
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 20,
+    gap: 5,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  saldoActionText: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#0F9D58",
   },
 
   /* ---- SECTION ---- */
