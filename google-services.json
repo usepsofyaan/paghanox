@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "777864046274",
+    "firebase_url": "https://paghanox-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "paghanox",
+    "storage_bucket": "paghanox.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:777864046274:android:ae6deb7b5f6740a4c3bd5b",
+        "android_client_info": {
+          "package_name": "com.endra.paghanox"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "777864046274-jpe885cfjspfoumt97eqlr9mjjcti9v1.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB6tWUKVQv0qgDEecShoDFf88imEwqJS-M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "777864046274-jpe885cfjspfoumt97eqlr9mjjcti9v1.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

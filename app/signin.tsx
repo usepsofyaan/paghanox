@@ -70,7 +70,7 @@ export default function SigninScreen() {
             </Pressable>
           </View>
 
-          <TouchableOpacity style={styles.forgotRow}>
+          <TouchableOpacity onPress={() => router.push("../(auth)/forgot-password")} style={styles.forgotRow}>
             <Text style={styles.forgotText}>Lupa password?</Text>
           </TouchableOpacity>
 
