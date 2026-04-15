@@ -1,19 +1,17 @@
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 export default function ExploreCard({ item }: any) {
   return (
     <TouchableOpacity style={styles.card} activeOpacity={0.75}>
       {/* Thumbnail */}
-      <View style={[styles.thumbnail, { backgroundColor: item.thumbBg ?? "#2D1B69" }]}>
-        <Text style={styles.emoji}>{item.emoji ?? "🍽️"}</Text>
-      </View>
+      <View style={[styles.thumbnail, { backgroundColor: item.thumbBg ?? "#2D1B69" }]}>{item.image ? <Image style={styles.emoji} source={{ uri: item.image }} resizeMode="cover" /> : <Text style={styles.fallbackEmoji}>🍽️</Text>}</View>
 
       {/* Info */}
       <View style={styles.info}>
         <View style={styles.topRow}>
           <View style={{ flex: 1 }}>
             <Text style={styles.title} numberOfLines={1}>
-              {item.title}
+              {item.name}
             </Text>
             <Text style={styles.location} numberOfLines={1}>
               {item.location}
@@ -51,12 +49,17 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   thumbnail: {
-    width: 90,
+    width: 80,
+    height: 80,
     alignItems: "center",
     justifyContent: "center",
   },
   emoji: {
-    fontSize: 36,
+    width: "100%",
+    height: "100%",
+  },
+  fallbackEmoji: {
+    fontSize: 32,
   },
   info: {
     flex: 1,

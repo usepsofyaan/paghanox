@@ -1,87 +1,59 @@
+// hooks/use-explore.ts
+import { off, onValue, ref } from "firebase/database";
 import { useEffect, useState } from "react";
+import { db } from "../lib/firebase";
 
-export type ExploreItem = {
+export interface Product {
   id: string;
-  title: string;
-  location: string;
-  distance?: string;
-  emoji?: string;
-  thumbBg?: string;
-  rating?: string;
+  name: string;
   price: number;
-  originalPrice?: number;
-  category?: string;
-};
+  stock: number;
+  category: string;
+  image: string;
+  sellerId: string;
+  createdAt: number;
+}
 
-export default function useExplore() {
-  const [data, setData] = useState<ExploreItem[]>([]);
+interface UseExploreReturn {
+  data: Product[];
+  loading: boolean;
+  error: string | null;
+}
+
+export default function useExplore(): UseExploreReturn {
+  const [data, setData] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const dummy: ExploreItem[] = [
-      {
-        id: "1",
-        title: "Mie Ayam Spesial",
-        location: "Warung Pak Budi",
-        distance: "1.2 km",
-        emoji: "🍜",
-        thumbBg: "#2D1B69",
-        rating: "4.8",
-        price: 18000,
-        category: "Makanan",
-      },
-      {
-        id: "2",
-        title: "Boba Brown Sugar",
-        location: "Boba Nusantara",
-        distance: "0.8 km",
-        emoji: "🧋",
-        thumbBg: "#1a2d1a",
-        rating: "4.9",
-        price: 17500,
-        originalPrice: 25000,
-        category: "Minuman",
-      },
-      {
-        id: "3",
-        title: "Ayam Geprek Crispy",
-        location: "Dapur Geprek",
-        distance: "2.1 km",
-        emoji: "🍗",
-        thumbBg: "#2d1a0e",
-        rating: "4.7",
-        price: 22000,
-        category: "Makanan",
-      },
-      {
-        id: "4",
-        title: "Es Teh Susu Tarik",
-        location: "Kedai Teh Kita",
-        distance: "0.5 km",
-        emoji: "🍵",
-        thumbBg: "#1a1a2d",
-        rating: "4.6",
-        price: 8000,
-        category: "Minuman",
-      },
-      {
-        id: "5",
-        title: "Martabak Manis Coklat",
-        location: "Martabak 77",
-        distance: "1.8 km",
-        emoji: "🥞",
-        thumbBg: "#2d2010",
-        rating: "4.8",
-        price: 35000,
-        category: "Snack",
-      },
-    ];
+    const productsRef = ref(db, "products");
 
-    setTimeout(() => {
-      setData(dummy);
-      setLoading(false);
-    }, 500);
+    const unsubscribe = onValue(
+      productsRef,
+      (snapshot) => {
+        if (!snapshot.exists()) {
+          setData([]);
+          setLoading(false);
+          return;
+        }
+
+        const raw = snapshot.val() as Record<string, Omit<Product, "id">>;
+
+        const result: Product[] = Object.entries(raw)
+          .map(([id, product]) => ({ id, ...product }))
+          .sort((a, b) => b.createdAt - a.createdAt); // terbaru dulu
+
+        setData(result);
+        setLoading(false);
+      },
+      (err) => {
+        setError(err.message);
+        setLoading(false);
+      },
+    );
+
+    return () => off(productsRef);
   }, []);
 
-  return { data, loading };
+  return { data, loading, error };
 }
