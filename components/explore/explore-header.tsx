@@ -1,15 +1,49 @@
-import { useState } from "react";
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { onValue, ref } from "firebase/database";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { db } from "../../lib/firebase";
 
-const CATEGORIES = ["Semua", "Makanan", "Minuman", "Snack", "Dessert"];
+// Tipe data produk
+type Product = {
+  id: string;
+  category: string;
+  createdAt: number;
+  image: string;
+  name: string;
+  price: number;
+  sellerId: string;
+  stock: number;
+};
 
-export default function ExploreHeader() {
+type ExploreHeaderProps = {
+  onCategoryChange: (category: string) => void;
+};
+
+export default function ExploreHeader({ onCategoryChange }: ExploreHeaderProps) {
   const [search, setSearch] = useState("");
+  const [categories, setCategories] = useState<string[]>(["Semua"]);
+  const [loadingCategories, setLoadingCategories] = useState(true);
   const [activeCategory, setActiveCategory] = useState("Semua");
+
+  useEffect(() => {
+    const categoryRef = ref(db, "productCategory");
+    const unsubscribe = onValue(categoryRef, (snapshot) => {
+      if (snapshot.exists()) {
+        setCategories(["Semua", ...Object.keys(snapshot.val())]);
+      }
+      setLoadingCategories(false);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  // Saat chip ditekan, update state lokal + beritahu parent
+  const handleCategoryPress = (cat: string) => {
+    setActiveCategory(cat);
+    onCategoryChange(cat);
+  };
 
   return (
     <View style={styles.container}>
-      {/* Greeting + Avatar */}
       <View style={styles.topRow}>
         <View>
           <Text style={styles.greeting}>Selamat pagi 👋</Text>
@@ -49,14 +83,22 @@ export default function ExploreHeader() {
         </TouchableOpacity>
       </View>
 
-      {/* Category Chips */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryRow}>
-        {CATEGORIES.map((cat) => (
-          <TouchableOpacity key={cat} onPress={() => setActiveCategory(cat)} style={[styles.chip, activeCategory === cat && styles.chipActive]}>
-            <Text style={[styles.chipText, activeCategory === cat && styles.chipTextActive]}>{cat}</Text>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
+      {/* Category Chips — ganti onPress */}
+      {loadingCategories ? (
+        <ActivityIndicator size="small" color="#6C5CE7" style={{ marginVertical: 12 }} />
+      ) : (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryRow}>
+          {categories.map((cat) => (
+            <TouchableOpacity
+              key={cat}
+              onPress={() => handleCategoryPress(cat)} // ← ganti ini
+              style={[styles.chip, activeCategory === cat && styles.chipActive]}
+            >
+              <Text style={[styles.chipText, activeCategory === cat && styles.chipTextActive]}>{cat}</Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      )}
     </View>
   );
 }
@@ -209,5 +251,35 @@ const styles = StyleSheet.create({
   chipTextActive: {
     color: "#fff",
     fontWeight: "600",
+  },
+  productRow: {
+    gap: 10,
+    paddingVertical: 8,
+  },
+  productCard: {
+    backgroundColor: "#16161F",
+    borderRadius: 12,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: "#252535",
+    minWidth: 130,
+  },
+  productName: {
+    color: "#F0F0FF",
+    fontSize: 13,
+    fontWeight: "600",
+    marginBottom: 4,
+    textTransform: "capitalize",
+  },
+  productPrice: {
+    color: "#6C5CE7",
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  emptyText: {
+    color: "#6B6B7E",
+    fontSize: 13,
+    textAlign: "center",
+    marginVertical: 16,
   },
 });

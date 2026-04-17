@@ -2,8 +2,12 @@ import { ActivityIndicator, FlatList, StyleSheet, Text, View } from "react-nativ
 import useExplore from "../../hooks/use-explore";
 import ExploreCard from "./explore-card";
 
-export default function ExploreList() {
-  const { data, loading, error } = useExplore();
+type ExploreListProps = {
+  category: string;
+};
+
+export default function ExploreList({ category }: ExploreListProps) {
+  const { data, loading, error } = useExplore(category);
 
   if (loading) {
     return (

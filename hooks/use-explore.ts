@@ -19,7 +19,7 @@ interface UseExploreReturn {
   error: string | null;
 }
 
-export default function useExplore(): UseExploreReturn {
+export default function useExplore(activeCategory: string = "Semua"): UseExploreReturn {
   const [data, setData] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +40,8 @@ export default function useExplore(): UseExploreReturn {
 
         const result: Product[] = Object.entries(raw)
           .map(([id, product]) => ({ id, ...product }))
-          .sort((a, b) => b.createdAt - a.createdAt); // terbaru dulu
+          .filter((p) => activeCategory === "Semua" || p.category === activeCategory)
+          .sort((a, b) => b.createdAt - a.createdAt);
 
         setData(result);
         setLoading(false);
@@ -52,7 +53,7 @@ export default function useExplore(): UseExploreReturn {
     );
 
     return () => off(productsRef);
-  }, []);
+  }, [activeCategory]); // re-filter setiap activeCategory berubah
 
   return { data, loading, error };
 }
