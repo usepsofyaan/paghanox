@@ -1,4 +1,3 @@
-// hooks/use-explore.ts
 import { off, onValue, ref } from "firebase/database";
 import { useEffect, useState } from "react";
 import { db } from "../lib/firebase";
