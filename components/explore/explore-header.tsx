@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { onValue, ref } from "firebase/database";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
@@ -20,6 +21,7 @@ type ExploreHeaderProps = {
 };
 
 export default function ExploreHeader({ onCategoryChange }: ExploreHeaderProps) {
+  const router = useRouter();
   const [search, setSearch] = useState("");
   const [categories, setCategories] = useState<string[]>(["Semua"]);
   const [loadingCategories, setLoadingCategories] = useState(true);
@@ -78,7 +80,7 @@ export default function ExploreHeader({ onCategoryChange }: ExploreHeaderProps) 
       {/* Section Title */}
       <View style={styles.sectionRow}>
         <Text style={styles.sectionTitle}>Populer di Sekitarmu</Text>
-        <TouchableOpacity>
+        <TouchableOpacity onPress={() => router.push("/explore-all")}>
           <Text style={styles.seeAll}>Lihat semua</Text>
         </TouchableOpacity>
       </View>
