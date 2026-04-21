@@ -1,6 +1,47 @@
-import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { RootState } from "@/redux/index";
+import { addToCart } from "@/redux/slices/cartSlices";
+import { useRouter } from "expo-router";
+import { Alert, Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useDispatch, useSelector } from "react-redux";
 
 export default function ExploreCard({ item }: any) {
+  const dispatch = useDispatch();
+  const router = useRouter();
+  const user = useSelector((state: RootState) => state.auth.user);
+
+  const handleAddToCart = () => {
+    // Cek apakah user sudah login
+    if (!user) {
+      Alert.alert("Login Diperlukan", "Silakan login terlebih dahulu untuk menambahkan item ke keranjang.", [
+        {
+          text: "Batal",
+          onPress: () => {},
+        },
+        {
+          text: "Login",
+          onPress: () => router.push("/signin"),
+        },
+      ]);
+      return;
+    }
+
+    // Tambah item ke keranjang
+    dispatch(
+      addToCart({
+        id: item.id || `${item.name}-${Date.now()}`,
+        name: item.name,
+        price: item.price ?? 0,
+        image: item.image,
+        quantity: 1,
+        location: item.location,
+        rating: item.rating ?? "4.8",
+      }),
+    );
+
+    // Tampilkan notifikasi berhasil
+    Alert.alert("Berhasil", `${item.name} ditambahkan ke keranjang`);
+  };
+
   return (
     <TouchableOpacity style={styles.card} activeOpacity={0.75}>
       {/* Thumbnail */}
@@ -29,7 +70,7 @@ export default function ExploreCard({ item }: any) {
             {item.originalPrice && <Text style={styles.originalPrice}>Rp {item.originalPrice.toLocaleString("id-ID")}</Text>}
             <Text style={styles.price}>Rp {(item.price ?? 0).toLocaleString("id-ID")}</Text>
           </View>
-          <TouchableOpacity style={styles.addBtn} activeOpacity={0.8}>
+          <TouchableOpacity style={styles.addBtn} activeOpacity={0.8} onPress={handleAddToCart}>
             <Text style={styles.addBtnText}>+</Text>
           </TouchableOpacity>
         </View>
