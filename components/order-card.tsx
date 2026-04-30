@@ -2,6 +2,7 @@ import { ThemedText } from "@/components/themed-text";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import { useRouter } from "expo-router";
 import React from "react";
 import { Alert, StyleSheet, TouchableOpacity, View } from "react-native";
 
@@ -22,6 +23,7 @@ interface OrderCardProps {
   onGiveRating?: (orderId: string) => void;
   onGiveTip?: (orderId: string) => void;
   onOrderAgain?: (order: OrderItem) => void;
+  onCardPress?: (orderId: string) => void;
 }
 
 const AVATAR_COLORS: {
@@ -54,11 +56,21 @@ function renderStars(rating: number): string {
   return "★".repeat(full) + "☆".repeat(empty);
 }
 
-export default function OrderCard({ item, onGiveRating, onGiveTip, onOrderAgain }: OrderCardProps) {
+export default function OrderCard({ item, onGiveRating, onGiveTip, onOrderAgain, onCardPress }: OrderCardProps) {
+  const router = useRouter();
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme ?? "light"];
   const avatarColor = getAvatarColor(item.id);
   const isActive = item.orderStatus === "Terima";
+
+  const handleCardPress = () => {
+    if (onCardPress) {
+      onCardPress(item.id);
+    } else {
+      // Default navigation to detail screen
+      router.push(`/pesanan-detail?orderId=${item.id}`);
+    }
+  };
 
   const handleGiveRating = () => {
     if (onGiveRating) {
@@ -100,82 +112,84 @@ export default function OrderCard({ item, onGiveRating, onGiveTip, onOrderAgain 
   };
 
   return (
-    <View style={[styles.card, { borderColor: colors.border, backgroundColor: colors.background }]}>
-      {/* Card Header */}
-      <View style={styles.cardTop}>
-        <View style={styles.cardMeta}>
-          {/* Restaurant Avatar + Info */}
-          <View style={styles.restoInfo}>
-            <View style={[styles.avatar, { backgroundColor: avatarColor.bg }]}>
-              <ThemedText style={[styles.avatarText, { color: avatarColor.text }]}>{getInitials(item.restaurantName)}</ThemedText>
+    <TouchableOpacity activeOpacity={0.7} onPress={handleCardPress} style={{ borderRadius: 14 }}>
+      <View style={[styles.card, { borderColor: colors.border, backgroundColor: colors.background }]}>
+        {/* Card Header */}
+        <View style={styles.cardTop}>
+          <View style={styles.cardMeta}>
+            {/* Restaurant Avatar + Info */}
+            <View style={styles.restoInfo}>
+              <View style={[styles.avatar, { backgroundColor: avatarColor.bg }]}>
+                <ThemedText style={[styles.avatarText, { color: avatarColor.text }]}>{getInitials(item.restaurantName)}</ThemedText>
+              </View>
+              <View>
+                <ThemedText style={styles.restoName}>{item.restaurantName}</ThemedText>
+                <ThemedText style={styles.restoDate}>{item.purchaseDate}</ThemedText>
+              </View>
             </View>
-            <View>
-              <ThemedText style={styles.restoName}>{item.restaurantName}</ThemedText>
-              <ThemedText style={styles.restoDate}>{item.purchaseDate}</ThemedText>
+
+            {/* Status Pill */}
+            <View style={[styles.statusPill, { backgroundColor: isActive ? "#FAEEDA" : "#EAF3DE" }]}>
+              <ThemedText style={[styles.statusText, { color: isActive ? "#854F0B" : "#3B6D11" }]}>{isActive ? "Aktif" : "Selesai"}</ThemedText>
             </View>
           </View>
 
-          {/* Status Pill */}
-          <View style={[styles.statusPill, { backgroundColor: isActive ? "#FAEEDA" : "#EAF3DE" }]}>
-            <ThemedText style={[styles.statusText, { color: isActive ? "#854F0B" : "#3B6D11" }]}>{isActive ? "Aktif" : "Selesai"}</ThemedText>
+          {/* Divider */}
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
+
+          {/* Order Row */}
+          <View style={styles.orderRow}>
+            {/* Food Emoji Thumbnail */}
+            <View style={[styles.foodThumb, { backgroundColor: colors.inputBackground, borderColor: colors.border }]}>
+              <ThemedText style={styles.foodEmoji}>{item.emoji}</ThemedText>
+            </View>
+
+            {/* Food Info */}
+            <View style={styles.foodDetail}>
+              <ThemedText style={styles.foodName}>{item.productName}</ThemedText>
+              <ThemedText style={styles.foodAddr} numberOfLines={1}>
+                {item.address}
+              </ThemedText>
+              <View style={styles.ratingRow}>
+                <ThemedText style={styles.stars}>{renderStars(item.restaurantRating)}</ThemedText>
+                <ThemedText style={styles.ratingNum}>{item.restaurantRating}</ThemedText>
+              </View>
+            </View>
+
+            {/* Price */}
+            <ThemedText style={styles.price}>Rp {item.price.toLocaleString("id-ID")}</ThemedText>
           </View>
         </View>
 
-        {/* Divider */}
-        <View style={[styles.divider, { backgroundColor: colors.border }]} />
-
-        {/* Order Row */}
-        <View style={styles.orderRow}>
-          {/* Food Emoji Thumbnail */}
-          <View style={[styles.foodThumb, { backgroundColor: colors.inputBackground, borderColor: colors.border }]}>
-            <ThemedText style={styles.foodEmoji}>{item.emoji}</ThemedText>
-          </View>
-
-          {/* Food Info */}
-          <View style={styles.foodDetail}>
-            <ThemedText style={styles.foodName}>{item.productName}</ThemedText>
-            <ThemedText style={styles.foodAddr} numberOfLines={1}>
-              {item.address}
-            </ThemedText>
-            <View style={styles.ratingRow}>
-              <ThemedText style={styles.stars}>{renderStars(item.restaurantRating)}</ThemedText>
-              <ThemedText style={styles.ratingNum}>{item.restaurantRating}</ThemedText>
+        {/* Action Buttons */}
+        <View style={[styles.actionRow, { borderTopColor: colors.border }]}>
+          <TouchableOpacity style={styles.actionBtn} onPress={handleGiveRating} activeOpacity={0.7}>
+            <View style={[styles.actionIcon, { backgroundColor: "#FAEEDA" }]}>
+              <IconSymbol name="star.fill" size={14} color="#BA7517" />
             </View>
-          </View>
+            <ThemedText style={styles.actionLabel}>Beri Nilai</ThemedText>
+          </TouchableOpacity>
 
-          {/* Price */}
-          <ThemedText style={styles.price}>Rp {item.price.toLocaleString("id-ID")}</ThemedText>
+          <View style={[styles.actionDivider, { backgroundColor: colors.border }]} />
+
+          <TouchableOpacity style={styles.actionBtn} onPress={handleGiveTip} activeOpacity={0.7}>
+            <View style={[styles.actionIcon, { backgroundColor: "#FBEAF0" }]}>
+              <IconSymbol name="gift.fill" size={14} color="#993556" />
+            </View>
+            <ThemedText style={styles.actionLabel}>Tip</ThemedText>
+          </TouchableOpacity>
+
+          <View style={[styles.actionDivider, { backgroundColor: colors.border }]} />
+
+          <TouchableOpacity style={styles.actionBtn} onPress={handleOrderAgain} activeOpacity={0.7}>
+            <View style={[styles.actionIcon, { backgroundColor: "#EAF3DE" }]}>
+              <IconSymbol name="arrow.clockwise" size={14} color="#3B6D11" />
+            </View>
+            <ThemedText style={styles.actionLabel}>Pesan Lagi</ThemedText>
+          </TouchableOpacity>
         </View>
       </View>
-
-      {/* Action Buttons */}
-      <View style={[styles.actionRow, { borderTopColor: colors.border }]}>
-        <TouchableOpacity style={styles.actionBtn} onPress={handleGiveRating} activeOpacity={0.7}>
-          <View style={[styles.actionIcon, { backgroundColor: "#FAEEDA" }]}>
-            <IconSymbol name="star.fill" size={14} color="#BA7517" />
-          </View>
-          <ThemedText style={styles.actionLabel}>Beri Nilai</ThemedText>
-        </TouchableOpacity>
-
-        <View style={[styles.actionDivider, { backgroundColor: colors.border }]} />
-
-        <TouchableOpacity style={styles.actionBtn} onPress={handleGiveTip} activeOpacity={0.7}>
-          <View style={[styles.actionIcon, { backgroundColor: "#FBEAF0" }]}>
-            <IconSymbol name="gift.fill" size={14} color="#993556" />
-          </View>
-          <ThemedText style={styles.actionLabel}>Tip</ThemedText>
-        </TouchableOpacity>
-
-        <View style={[styles.actionDivider, { backgroundColor: colors.border }]} />
-
-        <TouchableOpacity style={styles.actionBtn} onPress={handleOrderAgain} activeOpacity={0.7}>
-          <View style={[styles.actionIcon, { backgroundColor: "#EAF3DE" }]}>
-            <IconSymbol name="arrow.clockwise" size={14} color="#3B6D11" />
-          </View>
-          <ThemedText style={styles.actionLabel}>Pesan Lagi</ThemedText>
-        </TouchableOpacity>
-      </View>
-    </View>
+    </TouchableOpacity>
   );
 }
 
