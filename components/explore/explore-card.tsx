@@ -42,8 +42,27 @@ export default function ExploreCard({ item }: any) {
     Alert.alert("Berhasil", `${item.name} ditambahkan ke keranjang`);
   };
 
+  const handleCardPress = () => {
+    // Navigate ke menu detail screen dengan params
+    router.push({
+      pathname: "/menu-detail",
+      params: {
+        id: item.id || `${item.name}-${Date.now()}`,
+        name: item.name,
+        price: item.price ?? 0,
+        image: item.image,
+        location: item.location,
+        rating: item.rating ?? "4.8",
+        distance: item.distance || "",
+        description: item.description || "Menu lezat dari restoran terpercaya",
+        originalPrice: item.originalPrice || 0,
+        thumbBg: item.thumbBg || "#2D1B69",
+      },
+    });
+  };
+
   return (
-    <TouchableOpacity style={styles.card} activeOpacity={0.75}>
+    <TouchableOpacity style={styles.card} activeOpacity={0.75} onPress={handleCardPress}>
       {/* Thumbnail */}
       <View style={[styles.thumbnail, { backgroundColor: item.thumbBg ?? "#2D1B69" }]}>{item.image ? <Image style={styles.emoji} source={{ uri: item.image }} resizeMode="cover" /> : <Text style={styles.fallbackEmoji}>🍽️</Text>}</View>
 
@@ -56,7 +75,7 @@ export default function ExploreCard({ item }: any) {
             </Text>
             <Text style={styles.location} numberOfLines={1}>
               {item.location}
-              {item.distance ? ` · ${item.distance}` : ""}
+              {item.distance && item.distance.length > 0 ? ` · ${item.distance}` : ""}
             </Text>
           </View>
           <View style={styles.ratingBadge}>
@@ -67,7 +86,7 @@ export default function ExploreCard({ item }: any) {
 
         <View style={styles.bottomRow}>
           <View>
-            {item.originalPrice && <Text style={styles.originalPrice}>Rp {item.originalPrice.toLocaleString("id-ID")}</Text>}
+            {item.originalPrice && item.originalPrice > 0 && <Text style={styles.originalPrice}>Rp {item.originalPrice.toLocaleString("id-ID")}</Text>}
             <Text style={styles.price}>Rp {(item.price ?? 0).toLocaleString("id-ID")}</Text>
           </View>
           <TouchableOpacity style={styles.addBtn} activeOpacity={0.8} onPress={handleAddToCart}>
