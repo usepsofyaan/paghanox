@@ -3,6 +3,8 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Dimensions, FlatList, Image, ImageSourcePropType, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useSelector } from "react-redux";
+import { useUserLocation } from "../../hooks/useUserLocation";
+import { getSimpleAddress } from "../../lib/services/geolocationService";
 import { RootState } from "../../redux";
 
 const { width } = Dimensions.get("window");
@@ -30,10 +32,22 @@ export default function HomeScreen() {
   const user = useSelector((state: RootState) => state.auth.user);
   const role: Role = "buyer";
 
+  // Use custom hook untuk location
+  const { location, loading: locationLoading, error: locationError, refetch: refetchLocation } = useUserLocation();
+
   // Saldo state
   const saldo = user?.saldo ?? 850000; // ambil dari Redux / Firestore
   const [saldoVisible, setSaldoVisible] = useState(false);
   const formatRupiah = (amount: number) => "Rp " + amount.toLocaleString("id-ID", { minimumFractionDigits: 0 });
+
+  // Get display address
+  const displayAddress = location ? getSimpleAddress(location) : "Mengambil lokasi...";
+
+  const handleAlamatChange = () => {
+    // TODO: navigate ke halaman pemilihan alamat dengan refetch option
+    console.log("Navigasi ke pemilihan alamat");
+    // Setelah user memilih alamat, panggil: refetchLocation();
+  };
 
   // Animated values
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -169,6 +183,12 @@ export default function HomeScreen() {
           </View>
 
           {/* Search Bar */}
+          <TouchableOpacity style={styles.addressLabelContainer} onPress={handleAlamatChange} activeOpacity={0.7} disabled={locationLoading}>
+            <Ionicons name="location-outline" size={16} color="#0F9D58" />
+            <Text style={styles.addressLabel}>Alamat Dipilih :</Text>
+            <Text style={[styles.addressValue, locationError && styles.addressError]}>{locationError ? locationError.message : displayAddress}</Text>
+          </TouchableOpacity>
+
           <TouchableOpacity style={styles.searchBar} activeOpacity={0.8}>
             <Ionicons name="search-outline" size={18} color="#9CA3AF" />
             <Text style={styles.searchPlaceholder}>Cari produk, toko, kurir...</Text>
@@ -422,6 +442,39 @@ const styles = StyleSheet.create({
     backgroundColor: "#E8F5E9",
     padding: 6,
     borderRadius: 10,
+  },
+
+  /* ---- ADDRESS LABEL ---- */
+  addressLabelContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    marginBottom: 12,
+    backgroundColor: "#f0f5fa",
+    borderRadius: 12,
+    borderLeftWidth: 4,
+    borderLeftColor: "#0F9D58",
+  },
+  addressLabel: {
+    fontSize: 12,
+    color: "#6B7280",
+    fontWeight: "600",
+    marginLeft: 8,
+    marginRight: 4,
+    textTransform: "uppercase",
+    letterSpacing: 0.3,
+  },
+  addressValue: {
+    fontSize: 13,
+    color: "#0F9D58",
+    fontWeight: "700",
+    marginLeft: 4,
+    flex: 1,
+  },
+  addressError: {
+    color: "#EF4444",
+    fontSize: 12,
   },
 
   /* ---- SALDO CARD ---- */
