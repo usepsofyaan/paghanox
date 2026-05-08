@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { Href, useRouter } from "expo-router";
 import React, { useEffect, useMemo, useRef } from "react";
 import { Animated, Dimensions, FlatList, Image, ImageSourcePropType, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -15,6 +16,7 @@ type MenuItem = {
   icon: ImageSourcePropType;
   color: string;
   bg: string;
+  route: Href;
 };
 
 type FeedItem = {
@@ -29,6 +31,7 @@ type FeedItem = {
 export default function HomeScreen() {
   const user = useSelector((state: RootState) => state.auth.user);
   const role: Role = "buyer";
+  const router = useRouter();
 
   // Animated values
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -56,10 +59,10 @@ export default function HomeScreen() {
   }, []);
 
   const quickMenus: MenuItem[] = [
-    { title: "Goobar", icon: require("../../assets/images/goobar.png"), color: "#1a1d7a", bg: "#7c7cde" },
-    { title: "Jasaku", icon: require("../../assets/images/jasaku.png"), color: "#B45309", bg: "#FEF3C7" },
-    { title: "Foodper", icon: require("../../assets/images/foodper.png"), color: "#BE123C", bg: "#FFE4E6" },
-    { title: "Gojper", icon: require("../../assets/images/gojper.png"), color: "#1D4ED8", bg: "#DBEAFE" },
+    { title: "Goobar", icon: require("../../assets/images/goobar.png"), color: "#1a1d7a", bg: "#7c7cde", route: "/goobar" },
+    { title: "Jasaku", icon: require("../../assets/images/jasaku.png"), color: "#B45309", bg: "#FEF3C7", route: "/jasaku" },
+    { title: "Foodper", icon: require("../../assets/images/foodper.png"), color: "#BE123C", bg: "#FFE4E6", route: "/foodper" },
+    { title: "Gojper", icon: require("../../assets/images/gojper.png"), color: "#1D4ED8", bg: "#DBEAFE", route: "/gojper" },
   ];
 
   const feedData: FeedItem[] = useMemo(() => {
@@ -200,7 +203,7 @@ export default function HomeScreen() {
           <Text style={styles.sectionTitle}>Menu Utama</Text>
           <View style={styles.quickMenuGrid}>
             {quickMenus.map((item, index) => (
-              <TouchableOpacity key={index} style={styles.quickMenuItem} activeOpacity={0.75}>
+              <TouchableOpacity key={index} style={styles.quickMenuItem} activeOpacity={0.75} onPress={() => router.push(item.route)}>
                 <View style={[styles.quickMenuIcon, { backgroundColor: item.bg }]}>
                   <Image source={item.icon} style={{ width: 50, height: 50 }} />
                 </View>
