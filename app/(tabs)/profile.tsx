@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import { signOut } from "firebase/auth";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { get, getDatabase, ref } from "firebase/database";
+import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSelector } from "react-redux";
 import { auth } from "../../lib/firebase";
 import { RootState } from "../../redux/index";
@@ -11,6 +12,34 @@ export default function ProfileScreen() {
 
   const handleLogout = async () => {
     await signOut(auth);
+  };
+
+  const handleMulaiJualan = async () => {
+    const user = auth.currentUser;
+
+    if (!user) {
+      Alert.alert("Error", "User tidak ditemukan");
+      return;
+    }
+
+    try {
+      const db = getDatabase();
+      const snapshot = await get(ref(db, "users/" + user.uid));
+
+      if (snapshot.exists()) {
+        const data = snapshot.val();
+
+        if (data.role === "seller") {
+          router.push("/seller/dashboard");
+        } else {
+          router.push("/seller/sell");
+        }
+      } else {
+        router.push("/seller/sell");
+      }
+    } catch (error) {
+      Alert.alert("Error", "Gagal mengambil data user");
+    }
   };
 
   return (
@@ -65,6 +94,9 @@ export default function ProfileScreen() {
             </View>
 
             {/* Logout */}
+            <TouchableOpacity style={styles.sellBtn} onPress={handleMulaiJualan}>
+              <Text style={styles.btnText}>Mulai Jualan</Text>
+            </TouchableOpacity>
             <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
               <Text style={styles.logoutText}>Logout</Text>
             </TouchableOpacity>
@@ -187,6 +219,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   logoutText: { color: "#DC2626", fontWeight: "600", fontSize: 14 },
+  sellBtn: {
+    backgroundColor: "#FEE2E2",
+    borderWidth: 0.5,
+    borderColor: "#FECACA",
+    borderRadius: 12,
+    padding: 14,
+    alignItems: "center",
+  },
+  btnText: { color: "#DC2626", fontWeight: "600", fontSize: 14 },
 
   /* Guest */
   benefitCard: {
