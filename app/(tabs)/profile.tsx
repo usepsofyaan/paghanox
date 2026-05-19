@@ -27,7 +27,7 @@ export default function ProfileScreen() {
       if (snapshot.exists()) {
         const data = snapshot.val();
 
-        if (data.role === "seller") {
+        if (data.role === "seller" || data.role === "jasa") {
           router.push("/seller/dashboard");
         } else {
           router.push("/seller/sell");
