@@ -1,29 +1,60 @@
 import React from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity } from "react-native";
-import { KATEGORI } from "../../constants/jasa.constants";
-import { Kategori, KategoriId } from "../../types/jasa.types";
+import { useDispatch, useSelector } from "react-redux";
+import { RootState } from "../../redux";
+import { setActiveCategory } from "../../redux/slices/productSlice";
+import { ProductCategory } from "../../types/jasa.types";
 
 interface KategoriPillsProps {
-  activeKategori: KategoriId;
-  onKategoriChange: (id: KategoriId) => void;
+  // Allowed categories untuk di-render
+  allowedCategories?: ProductCategory[];
+  // For backward compatibility with old services
+  activeKategori?: string;
+  onKategoriChange?: (id: string) => void;
 }
 
-export function KategoriPills({ activeKategori, onKategoriChange }: KategoriPillsProps): React.JSX.Element {
+export function KategoriPills({ allowedCategories, activeKategori, onKategoriChange }: KategoriPillsProps): React.JSX.Element {
+  const dispatch = useDispatch();
+  const { activeCategory, allowedCategories: reduxAllowedCategories } = useSelector((state: RootState) => state.products);
+
+  // Use Redux state if available, otherwise fall back to props
+  const isUsingRedux = !activeKategori && !onKategoriChange;
+  const categoriesToRender = isUsingRedux ? reduxAllowedCategories : allowedCategories || [];
+
+  const handleCategoryPress = (category: ProductCategory) => {
+    if (isUsingRedux) {
+      dispatch(setActiveCategory(category));
+    } else if (onKategoriChange) {
+      onKategoriChange(category);
+    }
+  };
+
+  const getCurrentActive = (): string => {
+    if (isUsingRedux) {
+      return activeCategory;
+    }
+    return activeKategori || "";
+  };
+
+  if (categoriesToRender.length === 0) {
+    return <></>;
+  }
+
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.container}>
-      {KATEGORI.map((k: Kategori) => {
-        const isActive = activeKategori === k.id;
+      {categoriesToRender.map((category) => {
+        const isActive = category === getCurrentActive();
         return (
           <TouchableOpacity
-            key={k.id}
-            onPress={() => onKategoriChange(k.id)}
+            key={category}
+            onPress={() => handleCategoryPress(category)}
             style={[styles.pill, isActive && styles.pillActive]}
             activeOpacity={0.75}
-            accessibilityLabel={`Filter kategori ${k.label}`}
+            accessibilityLabel={`Filter kategori ${category}`}
             accessibilityRole="button"
             accessibilityState={{ selected: isActive }}
           >
-            <Text style={[styles.pillLabel, isActive && styles.pillLabelActive]}>{k.label}</Text>
+            <Text style={[styles.pillLabel, isActive && styles.pillLabelActive]}>{category}</Text>
           </TouchableOpacity>
         );
       })}

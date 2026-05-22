@@ -31,3 +31,37 @@ export interface StatItem {
   label: string;
   color: string;
 }
+
+// ─── Product Types (dari Firebase) ────────────────────────────────────────────
+
+export type ProductCategory = "Kebersihan" | "Makanan" | "Minuman" | "Cemilan" | "sayur";
+
+export interface Product {
+  id: string;
+  name: string;
+  category: ProductCategory;
+  price: number;
+  image: string;
+  stock: number;
+  sellerId: string;
+  createdAt: number;
+}
+
+export interface ProductsState {
+  items: Product[];
+  loading: boolean;
+  error: string | null;
+  activeCategory: ProductCategory;
+  allowedCategories: ProductCategory[];
+}
+
+export interface ScreenConfig {
+  title: string;
+  allowedCategories: ProductCategory[];
+}
+
+export interface CategoriesState {
+  byGroup: Record<string, ProductCategory[]>; // { "jasa": [...], "produk": [...] }
+  loading: boolean;
+  error: string | null;
+}

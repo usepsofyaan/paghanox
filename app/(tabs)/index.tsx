@@ -60,7 +60,7 @@ export default function HomeScreen() {
 
   const quickMenus: MenuItem[] = [
     { title: "Goobar", icon: require("../../assets/images/goobar.png"), color: "#1a1d7a", bg: "#7c7cde", route: "/goobar" },
-    { title: "Jasaku", icon: require("../../assets/images/jasaku.png"), color: "#B45309", bg: "#FEF3C7", route: "/jasaku" },
+    { title: "Jasaku", icon: require("../../assets/images/jasaku.png"), color: "#B45309", bg: "#FEF3C7", route: "./jasaku/jasaku" },
     { title: "Foodper", icon: require("../../assets/images/foodper.png"), color: "#BE123C", bg: "#FFE4E6", route: "/foodper" },
     { title: "Gojper", icon: require("../../assets/images/gojper.png"), color: "#1D4ED8", bg: "#DBEAFE", route: "/gojper" },
   ];
