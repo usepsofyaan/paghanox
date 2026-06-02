@@ -1,6 +1,6 @@
 import * as Location from "expo-location";
 import { useEffect, useState } from "react";
-import { GeocodeResult, GeolocationError, getCachedLocation, reverseGeocode, saveCachedLocation } from "../lib/services/geolocationService";
+import { GeocodeResult, GeolocationError, getCachedLocation, reverseGeocode, saveCachedLocation } from "../../../lib/services/geolocationService";
 
 interface UseUserLocationReturn {
   location: GeocodeResult | null;
