@@ -2,6 +2,8 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 interface User {
   uid: string;
   email: string | null;
+  namaLengkap: string | null;
+  saldo: number;
 }
 interface AuthState {
   user: User | null;
@@ -16,10 +18,17 @@ const authSlice = createSlice({
       state.user = action.payload;
       state.loading = false;
     },
+
+    updateSaldo(state, action: PayloadAction<number>) {
+      if (state.user) {
+        state.user.saldo = action.payload;
+      }
+    },
+
     logoutUser: (state) => {
       state.user = null;
     },
   },
 });
-export const { setUser, logoutUser } = authSlice.actions;
+export const { setUser, logoutUser, updateSaldo } = authSlice.actions;
 export default authSlice.reducer;
