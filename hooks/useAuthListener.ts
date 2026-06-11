@@ -20,6 +20,7 @@ export default function useAuthListener() {
             uid: user.uid,
             email: user.email,
             namaLengkap: userData?.namaLengkap ?? null, // sesuaikan field name di database Anda
+            saldo: userData?.saldo ?? 0, // default saldo 0 jika tidak ada
           }),
         );
       } else {
