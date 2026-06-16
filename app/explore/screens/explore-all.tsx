@@ -1,0 +1,147 @@
+import { useRouter } from "expo-router";
+import { useState } from "react";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import ExploreCard from "../components/explore-card";
+import useExplore from "../hooks/use-explore";
+
+export default function ExploreAllScreen() {
+  const router = useRouter();
+  const [activeCategory, setActiveCategory] = useState("Semua");
+  const [search, setSearch] = useState("");
+  const { data, loading, error } = useExplore(activeCategory);
+
+  // Filter berdasarkan search
+  const filteredData = data.filter((product) => product.name.toLowerCase().includes(search.toLowerCase()));
+
+  if (error) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => router.back()}>
+            <Text style={styles.backBtn}>← Kembali</Text>
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Lihat Semua Produk</Text>
+        </View>
+        <View style={styles.center}>
+          <Text style={styles.errorText}>Error: {error}</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  return (
+    <SafeAreaView style={styles.container}>
+      {/* Header dengan tombol kembali */}
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => router.back()}>
+          <Text style={styles.backBtn}>← Kembali</Text>
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>Lihat Semua Produk</Text>
+      </View>
+
+      {/* Search Bar */}
+      <View style={styles.searchWrapper}>
+        <Text style={styles.searchIcon}>🔍</Text>
+        <TextInput placeholder="Cari produk..." placeholderTextColor="#6B6B7E" value={search} onChangeText={setSearch} style={styles.input} />
+      </View>
+
+      {/* Info hasil pencarian */}
+      <View style={styles.resultInfo}>
+        <Text style={styles.resultText}>{filteredData.length} produk ditemukan</Text>
+      </View>
+
+      {/* Loading State */}
+      {loading ? (
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color="#6C5CE7" />
+        </View>
+      ) : filteredData.length === 0 ? (
+        <View style={styles.center}>
+          <Text style={styles.emptyText}>Produk tidak ditemukan</Text>
+        </View>
+      ) : (
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.list}>
+          {filteredData.map((item) => (
+            <ExploreCard key={item.id} item={item} />
+          ))}
+        </ScrollView>
+      )}
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#0A0A0F",
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: "#252535",
+  },
+  backBtn: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#6C5CE7",
+    marginRight: 12,
+  },
+  headerTitle: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#F0F0FF",
+    flex: 1,
+  },
+  searchWrapper: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#16161F",
+    marginHorizontal: 20,
+    marginTop: 16,
+    marginBottom: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#252535",
+    paddingHorizontal: 12,
+    height: 44,
+  },
+  searchIcon: {
+    fontSize: 16,
+    marginRight: 8,
+  },
+  input: {
+    flex: 1,
+    color: "#F0F0FF",
+    fontSize: 14,
+    paddingVertical: 8,
+  },
+  resultInfo: {
+    paddingHorizontal: 20,
+    marginBottom: 8,
+  },
+  resultText: {
+    fontSize: 12,
+    color: "#6B6B7E",
+  },
+  list: {
+    paddingHorizontal: 20,
+    paddingBottom: 24,
+  },
+  center: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  emptyText: {
+    fontSize: 16,
+    color: "#6B6B7E",
+  },
+  errorText: {
+    fontSize: 14,
+    color: "#FF6B6B",
+  },
+});
