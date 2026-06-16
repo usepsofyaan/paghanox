@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { onValue, ref } from "firebase/database";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
-import { db } from "../../lib/firebase";
+import { db } from "../../../lib/firebase";
 
 // Tipe data produk
 type Product = {
@@ -80,7 +80,7 @@ export default function ExploreHeader({ onCategoryChange }: ExploreHeaderProps) 
       {/* Section Title */}
       <View style={styles.sectionRow}>
         <Text style={styles.sectionTitle}>Populer di Sekitarmu</Text>
-        <TouchableOpacity onPress={() => router.push("/explore-all")}>
+        <TouchableOpacity onPress={() => router.push("/explore/screens/explore-all")}>
           <Text style={styles.seeAll}>Lihat semua</Text>
         </TouchableOpacity>
       </View>

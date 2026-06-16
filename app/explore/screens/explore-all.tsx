@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import ExploreCard from "../components/explore/explore-card";
+import ExploreCard from "../components/explore-card";
 import useExplore from "../hooks/use-explore";
 
 export default function ExploreAllScreen() {

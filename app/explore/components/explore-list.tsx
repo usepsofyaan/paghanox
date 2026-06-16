@@ -1,5 +1,5 @@
 import { ActivityIndicator, FlatList, StyleSheet, Text, View } from "react-native";
-import useExplore from "../../hooks/use-explore";
+import useExplore from "../hooks/use-explore";
 import ExploreCard from "./explore-card";
 
 type ExploreListProps = {

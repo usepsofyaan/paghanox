@@ -1,6 +1,6 @@
 import { off, onValue, ref } from "firebase/database";
 import { useEffect, useState } from "react";
-import { db } from "../lib/firebase";
+import { db } from "../../../lib/firebase";
 
 export interface Product {
   id: string;

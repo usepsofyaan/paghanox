@@ -45,7 +45,7 @@ export default function ExploreCard({ item }: any) {
   const handleCardPress = () => {
     // Navigate ke menu detail screen dengan params
     router.push({
-      pathname: "/menu-detail",
+      pathname: "/explore/screens/menu-detail",
       params: {
         id: item.id || `${item.name}-${Date.now()}`,
         name: item.name,
