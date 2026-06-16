@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Dimensions, FlatList, Image, ImageSourcePropType, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useSelector } from "react-redux";
-import { useUserLocation } from "../../app/home/hooks/useUserLocation";
+import { useUserLocation } from "../../hooks/useUserLocation";
 import { getSimpleAddress } from "../../lib/services/geolocationService";
 import { RootState } from "../../redux";
 
