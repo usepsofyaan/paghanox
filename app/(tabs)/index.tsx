@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Dimensions, FlatList, Image, ImageSourcePropType, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
 import { useSelector } from "react-redux";
 import { useUserLocation } from "../../hooks/useUserLocation";
 import { getSimpleAddress } from "../../lib/services/geolocationService";
@@ -29,6 +30,7 @@ type FeedItem = {
 };
 
 export default function HomeScreen() {
+  const router = useRouter();
   const user = useSelector((state: RootState) => state.auth.user);
   const role: Role = "buyer";
 
@@ -254,7 +256,16 @@ export default function HomeScreen() {
           <Text style={styles.sectionTitle}>Menu Utama</Text>
           <View style={styles.quickMenuGrid}>
             {quickMenus.map((item, index) => (
-              <TouchableOpacity key={index} style={styles.quickMenuItem} activeOpacity={0.75}>
+              <TouchableOpacity
+                key={index}
+                style={styles.quickMenuItem}
+                activeOpacity={0.75}
+                onPress={() => {
+                  if (item.title === "Foodper") {
+                    router.push("/foodper");
+                  }
+                }}
+              >
                 <View style={[styles.quickMenuIcon, { backgroundColor: item.bg }]}>
                   <Image source={item.icon} style={{ width: 50, height: 50 }} />
                 </View>

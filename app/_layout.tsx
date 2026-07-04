@@ -17,10 +17,10 @@ function AppContent() {
   return (
     <Stack>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-
       <Stack.Screen name="explore/screens/explore-all" options={{ headerShown: false }} />
       <Stack.Screen name="explore/screens/menu-detail" options={{ headerShown: false }} />
       <Stack.Screen name="cart" options={{ headerShown: false }} />
+      <Stack.Screen name="foodper" options={{ presentation: "modal", title: "Foodper" }} />
     </Stack>
   );
 }
