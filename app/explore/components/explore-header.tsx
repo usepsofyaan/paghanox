@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { onValue, ref } from "firebase/database";
 import { useEffect, useState } from "react";
@@ -18,11 +19,12 @@ type Product = {
 
 type ExploreHeaderProps = {
   onCategoryChange: (category: string) => void;
+  searchQuery: string;
+  onSearchChange: (query: string) => void;
 };
 
-export default function ExploreHeader({ onCategoryChange }: ExploreHeaderProps) {
+export default function ExploreHeader({ onCategoryChange, searchQuery, onSearchChange }: ExploreHeaderProps) {
   const router = useRouter();
-  const [search, setSearch] = useState("");
   const [categories, setCategories] = useState<string[]>(["Semua"]);
   const [loadingCategories, setLoadingCategories] = useState(true);
   const [activeCategory, setActiveCategory] = useState("Semua");
@@ -58,10 +60,21 @@ export default function ExploreHeader({ onCategoryChange }: ExploreHeaderProps) 
 
       {/* Search Bar */}
       <View style={styles.searchWrapper}>
-        <Text style={styles.searchIcon}>🔍</Text>
-        <TextInput placeholder="Cari makanan, minuman..." placeholderTextColor="#6B6B7E" value={search} onChangeText={setSearch} style={styles.input} />
+        <Ionicons name="search-outline" size={18} color="#6B6B7E" style={styles.searchIcon} />
+        <TextInput
+          placeholder="Cari makanan, minuman..."
+          placeholderTextColor="#6B6B7E"
+          value={searchQuery}
+          onChangeText={onSearchChange}
+          style={styles.input}
+        />
+        {searchQuery.length > 0 && (
+          <TouchableOpacity onPress={() => onSearchChange("")} style={styles.clearBtn}>
+            <Ionicons name="close-circle" size={18} color="#6B6B7E" />
+          </TouchableOpacity>
+        )}
         <View style={styles.filterBtn}>
-          <Text style={styles.filterIcon}>⚙</Text>
+          <Ionicons name="options-outline" size={14} color="#fff" />
         </View>
       </View>
 
@@ -152,7 +165,6 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   searchIcon: {
-    fontSize: 14,
     marginRight: 8,
   },
   input: {
@@ -161,6 +173,9 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: "#F0F0FF",
   },
+  clearBtn: {
+    padding: 4,
+  },
   filterBtn: {
     width: 28,
     height: 28,
@@ -168,10 +183,6 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
-  },
-  filterIcon: {
-    color: "#fff",
-    fontSize: 12,
   },
   banner: {
     backgroundColor: "#2D1B69",
