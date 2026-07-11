@@ -21,6 +21,8 @@ function AppContent() {
       <Stack.Screen name="explore/screens/menu-detail" options={{ headerShown: false }} />
       <Stack.Screen name="cart" options={{ headerShown: false }} />
       <Stack.Screen name="foodper" options={{ presentation: "modal", title: "Foodper" }} />
+      <Stack.Screen name="home/screens/select-location" options={{ headerShown: false }} />
+      <Stack.Screen name="home/screens/select-service" options={{ headerShown: false }} />
     </Stack>
   );
 }

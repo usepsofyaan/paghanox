@@ -1,12 +1,14 @@
+import { useUserLocation } from "@/app/home/hooks/useUserLocation";
+import { selectDestinationLocation, selectPickupLocation } from "@/features/location/store/location.selectors";
+import { forwardGeocode, getSimpleAddress } from "@/lib/services/geolocationService";
+import { calculateRoute, estimateFare } from "@/lib/services/routeService";
+import { RootState } from "@/redux/index";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Animated, Dimensions, FlatList, Image, ImageSourcePropType, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Animated, Dimensions, FlatList, Image, ImageSourcePropType, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useSelector } from "react-redux";
-import { useUserLocation } from "../../hooks/useUserLocation";
-import { getSimpleAddress } from "../../lib/services/geolocationService";
-import { RootState } from "../../redux";
 
 const { width } = Dimensions.get("window");
 
@@ -14,10 +16,12 @@ type Role = "buyer" | "seller" | "courier";
 type IoniconName = React.ComponentProps<typeof Ionicons>["name"];
 
 type MenuItem = {
+  id: string;
   title: string;
   icon: ImageSourcePropType;
   color: string;
   bg: string;
+  route: string;
 };
 
 type FeedItem = {
@@ -32,10 +36,19 @@ type FeedItem = {
 export default function HomeScreen() {
   const router = useRouter();
   const user = useSelector((state: RootState) => state.auth.user);
+  const pickupFromRedux = useSelector(selectPickupLocation);
+  const destinationFromRedux = useSelector(selectDestinationLocation);
+
   const role: Role = "buyer";
 
   // Use custom hook untuk location
   const { location, loading: locationLoading, error: locationError, refetch: refetchLocation } = useUserLocation();
+
+  // Local state for full geocode data
+  const [pickupFull, setPickupFull] = useState<string>("");
+  const [destinationFull, setDestinationFull] = useState<string>("");
+  const [routeDistance, setRouteDistance] = useState<string>("");
+  const [estimatedPrice, setEstimatedPrice] = useState<string>("");
 
   // Saldo state
   const saldo = user?.saldo ?? 850000; // ambil dari Redux / Firestore
@@ -45,10 +58,55 @@ export default function HomeScreen() {
   // Get display address
   const displayAddress = location ? getSimpleAddress(location) : "Mengambil lokasi...";
 
-  const handleAlamatChange = () => {
-    // TODO: navigate ke halaman pemilihan alamat dengan refetch option
-    console.log("Navigasi ke pemilihan alamat");
-    // Setelah user memilih alamat, panggil: refetchLocation();
+  // Fetch full address when pickup changes
+  useEffect(() => {
+    const fetchPickupAddress = async () => {
+      if (pickupFromRedux) {
+        setPickupFull(pickupFromRedux.address);
+      } else if (location) {
+        setPickupFull(location.formatted);
+      }
+    };
+    fetchPickupAddress();
+  }, [pickupFromRedux, location]);
+
+  // Fetch destination and calculate route when both locations are set
+  useEffect(() => {
+    const fetchRoute = async () => {
+      if (destinationFromRedux && pickupFromRedux) {
+        try {
+          const pickupGeocode = await forwardGeocode(pickupFromRedux.address);
+          const destGeocode = await forwardGeocode(destinationFromRedux.address);
+          const route = calculateRoute(pickupGeocode, destGeocode);
+          const fare = estimateFare(route.distance, "goobar");
+          setRouteDistance(route.distanceFormatted);
+          setEstimatedPrice(fare.formattedTotal);
+        } catch (error) {
+          console.error("[Home] Error calculating route:", error);
+        }
+      } else {
+        setRouteDistance("");
+        setEstimatedPrice("");
+      }
+    };
+    fetchRoute();
+  }, [destinationFromRedux, pickupFromRedux]);
+
+  const handlePickupPress = () => {
+    router.push({ pathname: "/home/screens/select-location", params: { mode: "pickup" } });
+  };
+
+  const handleDestinationPress = () => {
+    router.push({ pathname: "/home/screens/select-location", params: { mode: "destination" } });
+  };
+
+  const handleServiceSelection = () => {
+    router.push("/home/screens/select-service");
+  };
+
+  const handleMenuPress = (menuId: string) => {
+    // Navigate to specific menu service
+    console.log(`Menu pressed: ${menuId}`);
   };
 
   // Animated values
@@ -77,10 +135,10 @@ export default function HomeScreen() {
   }, []);
 
   const quickMenus: MenuItem[] = [
-    { title: "Goobar", icon: require("../../assets/images/goobar.png"), color: "#1a1d7a", bg: "#7c7cde" },
-    { title: "Jasaku", icon: require("../../assets/images/jasaku.png"), color: "#B45309", bg: "#FEF3C7" },
-    { title: "Foodper", icon: require("../../assets/images/foodper.png"), color: "#BE123C", bg: "#FFE4E6" },
-    { title: "Gojper", icon: require("../../assets/images/gojper.png"), color: "#1D4ED8", bg: "#DBEAFE" },
+    { id: "goobar", title: "Goobar", icon: require("../../assets/images/goobar.png"), color: "#1a1d7a", bg: "#7c7cde", route: "/goobar" },
+    { id: "jasaku", title: "Jasaku", icon: require("../../assets/images/jasaku.png"), color: "#B45309", bg: "#FEF3C7", route: "/jasaku" },
+    { id: "foodper", title: "Foodper", icon: require("../../assets/images/foodper.png"), color: "#BE123C", bg: "#FFE4E6", route: "/foodper" },
+    { id: "gojper", title: "Gojper", icon: require("../../assets/images/gojper.png"), color: "#1D4ED8", bg: "#DBEAFE", route: "/gojper" },
   ];
 
   const feedData: FeedItem[] = useMemo(() => {
@@ -154,10 +212,14 @@ export default function HomeScreen() {
 
   const firstName = (user?.namaLengkap || "Pengguna").split(" ")[0];
 
+  const getShortAddress = (address: string): string => {
+    const parts = address.split(",");
+    return parts[0] || address;
+  };
+
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F0FAF4" />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
         {/* ===== HEADER ===== */}
         <Animated.View style={[styles.header, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
           <View style={styles.headerTop}>
@@ -184,21 +246,63 @@ export default function HomeScreen() {
             </View>
           </View>
 
-          {/* Search Bar */}
-          <TouchableOpacity style={styles.addressLabelContainer} onPress={handleAlamatChange} activeOpacity={0.7} disabled={locationLoading}>
-            <Ionicons name="location-outline" size={16} color="#0F9D58" />
-            <Text style={styles.addressLabel}>Alamat Dipilih :</Text>
-            <Text style={[styles.addressValue, locationError && styles.addressError]}>{locationError ? locationError.message : displayAddress}</Text>
-          </TouchableOpacity>
+          {/* Location Selection Card */}
+          <TouchableOpacity style={styles.locationCard} onPress={handlePickupPress} activeOpacity={0.7}>
+            {/* Pickup Row */}
+            <TouchableOpacity style={styles.locationRow} onPress={handlePickupPress} activeOpacity={0.7}>
+              <View style={styles.locationIconWrapper}>
+                <View style={[styles.locationDot, { backgroundColor: "#0F9D58" }]} />
+              </View>
+              <View style={styles.locationContent}>
+                <Text style={styles.locationLabel}>Pickup</Text>
+                <Text style={styles.locationAddress} numberOfLines={1}>
+                  {pickupFromRedux ? getShortAddress(pickupFromRedux.address) : locationError ? "Lokasi tidak tersedia" : getShortAddress(displayAddress)}
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+            </TouchableOpacity>
 
-          <TouchableOpacity style={styles.searchBar} activeOpacity={0.8}>
-            <Ionicons name="search-outline" size={18} color="#9CA3AF" />
-            <Text style={styles.searchPlaceholder}>Cari produk, toko, kurir...</Text>
-            <View style={styles.searchFilter}>
-              <Ionicons name="options-outline" size={16} color="#0F9D58" />
-            </View>
+            {/* Divider */}
+            <View style={styles.locationDivider} />
+
+            {/* Destination Row */}
+            <TouchableOpacity style={styles.locationRow} onPress={handleDestinationPress} activeOpacity={0.7}>
+              <View style={styles.locationIconWrapper}>
+                <View style={[styles.locationDot, { backgroundColor: "#EF4444" }]} />
+              </View>
+              <View style={styles.locationContent}>
+                <Text style={styles.locationLabel}>Tujuan</Text>
+                <Text style={[styles.locationAddress, !destinationFromRedux && styles.locationPlaceholder]}>{destinationFromRedux ? getShortAddress(destinationFromRedux.address) : "Pilih tujuan"}</Text>
+              </View>
+              <Ionicons name="add-circle-outline" size={22} color="#0F9D58" />
+            </TouchableOpacity>
+
+            {/* Route Info (shown when both locations selected) */}
+            {destinationFromRedux && routeDistance && (
+              <View style={styles.routeInfo}>
+                <View style={styles.routeInfoItem}>
+                  <Ionicons name="location-outline" size={14} color="#0F9D58" />
+                  <Text style={styles.routeInfoText}>{routeDistance}</Text>
+                </View>
+                <View style={styles.routeInfoDivider} />
+                <View style={styles.routeInfoItem}>
+                  <Ionicons name="wallet-outline" size={14} color="#0F9D58" />
+                  <Text style={styles.routeInfoText}>Mulai {estimatedPrice}</Text>
+                </View>
+              </View>
+            )}
           </TouchableOpacity>
         </Animated.View>
+
+        {/* ===== LOCATION CONFIRMATION BUTTON ===== */}
+        {destinationFromRedux && (
+          <Animated.View style={[styles.confirmButtonContainer, { opacity: fadeAnim }]}>
+            <TouchableOpacity style={styles.confirmButton} onPress={handleServiceSelection} activeOpacity={0.8}>
+              <Text style={styles.confirmButtonText}>Pilih Layanan</Text>
+              <Ionicons name="arrow-forward" size={20} color="white" />
+            </TouchableOpacity>
+          </Animated.View>
+        )}
 
         {/* ===== SALDO CARD ===== */}
         <Animated.View style={[styles.saldoCard, { opacity: fadeAnim, transform: [{ scale: scaleAnim }] }]}>
@@ -429,69 +533,113 @@ const styles = StyleSheet.create({
     borderColor: "white",
   },
 
-  /* ---- SEARCH ---- */
-  searchBar: {
-    flexDirection: "row",
-    alignItems: "center",
+  /* ---- LOCATION CARD ---- */
+  locationCard: {
     backgroundColor: "white",
     borderRadius: 16,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    padding: 14,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.07,
+    shadowOpacity: 0.06,
     shadowRadius: 8,
     elevation: 3,
   },
-  searchPlaceholder: {
-    flex: 1,
-    marginLeft: 10,
-    color: "#9CA3AF",
-    fontSize: 14,
-  },
-  searchFilter: {
-    backgroundColor: "#E8F5E9",
-    padding: 6,
-    borderRadius: 10,
-  },
-
-  /* ---- ADDRESS LABEL ---- */
-  addressLabelContainer: {
+  locationRow: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    marginBottom: 12,
-    backgroundColor: "#f0f5fa",
-    borderRadius: 12,
-    borderLeftWidth: 4,
-    borderLeftColor: "#0F9D58",
   },
-  addressLabel: {
-    fontSize: 12,
-    color: "#6B7280",
-    fontWeight: "600",
-    marginLeft: 8,
-    marginRight: 4,
-    textTransform: "uppercase",
-    letterSpacing: 0.3,
+  locationIconWrapper: {
+    width: 28,
+    alignItems: "center",
+    marginRight: 12,
   },
-  addressValue: {
-    fontSize: 13,
-    color: "#0F9D58",
-    fontWeight: "700",
-    marginLeft: 4,
+  locationDot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+  },
+  locationContent: {
     flex: 1,
   },
-  addressError: {
-    color: "#EF4444",
+  locationLabel: {
+    fontSize: 11,
+    color: "#6B7280",
+    fontWeight: "600",
+    textTransform: "uppercase",
+    letterSpacing: 0.3,
+    marginBottom: 2,
+  },
+  locationAddress: {
+    fontSize: 14,
+    color: "#1A1A2E",
+    fontWeight: "600",
+  },
+  locationPlaceholder: {
+    color: "#9CA3AF",
+    fontWeight: "400",
+  },
+  locationDivider: {
+    height: 1,
+    backgroundColor: "#F3F4F6",
+    marginVertical: 10,
+    marginLeft: 40,
+  },
+  routeInfo: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#E8F5E9",
+    borderRadius: 10,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    marginTop: 12,
+    marginLeft: 40,
+  },
+  routeInfoItem: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  routeInfoText: {
     fontSize: 12,
+    color: "#0F9D58",
+    fontWeight: "600",
+    marginLeft: 4,
+  },
+  routeInfoDivider: {
+    width: 1,
+    height: 16,
+    backgroundColor: "#D1FAE5",
+    marginHorizontal: 12,
+  },
+
+  /* ---- CONFIRM BUTTON ---- */
+  confirmButtonContainer: {
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+  },
+  confirmButton: {
+    backgroundColor: "#0F9D58",
+    borderRadius: 14,
+    paddingVertical: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: "#0F9D58",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  confirmButtonText: {
+    color: "white",
+    fontSize: 15,
+    fontWeight: "700",
+    marginRight: 8,
   },
 
   /* ---- SALDO CARD ---- */
   saldoCard: {
     marginHorizontal: 20,
-    marginTop: 20,
+    marginTop: 12,
     borderRadius: 24,
     backgroundColor: "#0F9D58",
     padding: 20,
