@@ -367,6 +367,8 @@ export default function HomeScreen() {
                 onPress={() => {
                   if (item.title === "Foodper") {
                     router.push("/foodper");
+                  } else if (item.title === "Gojper") {
+                    router.push("/gojper");
                   }
                 }}
               >

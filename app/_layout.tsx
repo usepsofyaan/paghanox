@@ -23,6 +23,7 @@ function AppContent() {
       <Stack.Screen name="foodper" options={{ presentation: "modal", title: "Foodper" }} />
       <Stack.Screen name="home/screens/select-location" options={{ headerShown: false }} />
       <Stack.Screen name="home/screens/select-service" options={{ headerShown: false }} />
+      <Stack.Screen name="gojper" options={{ presentation: "modal", title: "Gojper" }} />
     </Stack>
   );
 }
