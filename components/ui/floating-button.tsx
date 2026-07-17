@@ -19,7 +19,7 @@ interface FloatingButtonProps {
  * - Customizable icon dan warna
  * - Responsive positioning
  */
-export function FloatingButton({ icon = "shopping-cart", onPress, color = "#fff", backgroundColor = "#6c63ff" }: FloatingButtonProps) {
+export function FloatingButton({ icon = "shopping-cart", onPress, color = "#fff", backgroundColor = "#6366F1" }: FloatingButtonProps) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const cartItems = useSelector((state: RootState) => state.cart.items);

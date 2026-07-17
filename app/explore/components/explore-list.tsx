@@ -12,7 +12,7 @@ export default function ExploreList({ category }: ExploreListProps) {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#6C5CE7" />
+        <ActivityIndicator size="large" color="#6366F1" />
       </View>
     );
   }
@@ -20,7 +20,7 @@ export default function ExploreList({ category }: ExploreListProps) {
   if (error) {
     return (
       <View style={styles.center}>
-        <Text>Error: {error}</Text>
+        <Text style={{ color: "#EF4444" }}>Error: {error}</Text>
       </View>
     );
   }

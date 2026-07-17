@@ -98,7 +98,7 @@ export default function ProfileScreen() {
   );
 }
 
-const BLUE = "#2563EB";
+const BLUE = "#6366F1";
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#EEF0F5" },

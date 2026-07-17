@@ -13,7 +13,7 @@ export function CartEmptyState() {
     <View style={styles.container}>
       <View style={styles.content}>
         <View style={styles.iconContainer}>
-          <MaterialIcons name="shopping-cart" size={64} color="#6c63ff" />
+          <MaterialIcons name="shopping-cart" size={64} color="#6366F1" />
         </View>
 
         <Text style={styles.title}>Keranjang Kosong</Text>
@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
     width: 100,
     height: 100,
     borderRadius: 50,
-    backgroundColor: "#6c63ff20",
+    backgroundColor: "#6366F120",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
   button: {
     marginTop: 20,
     flexDirection: "row",
-    backgroundColor: "#6c63ff",
+    backgroundColor: "#6366F1",
     paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: 8,

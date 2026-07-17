@@ -43,7 +43,7 @@ export default function ExploreAllScreen() {
       {/* Search Bar */}
       <View style={styles.searchWrapper}>
         <Text style={styles.searchIcon}>🔍</Text>
-        <TextInput placeholder="Cari produk..." placeholderTextColor="#6B6B7E" value={search} onChangeText={setSearch} style={styles.input} />
+        <TextInput placeholder="Cari produk..." placeholderTextColor="#9CA3AF" value={search} onChangeText={setSearch} style={styles.input} />
       </View>
 
       {/* Info hasil pencarian */}
@@ -54,7 +54,7 @@ export default function ExploreAllScreen() {
       {/* Loading State */}
       {loading ? (
         <View style={styles.center}>
-          <ActivityIndicator size="large" color="#6C5CE7" />
+          <ActivityIndicator size="large" color="#6366F1" />
         </View>
       ) : filteredData.length === 0 ? (
         <View style={styles.center}>
@@ -74,38 +74,39 @@ export default function ExploreAllScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#0A0A0F",
+    backgroundColor: "#EEF2FF",
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 20,
     paddingVertical: 16,
+    backgroundColor: "#FFFFFF",
     borderBottomWidth: 1,
-    borderBottomColor: "#252535",
+    borderBottomColor: "#E5E7EB",
   },
   backBtn: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#6C5CE7",
+    color: "#6366F1",
     marginRight: 12,
   },
   headerTitle: {
     fontSize: 18,
     fontWeight: "700",
-    color: "#F0F0FF",
+    color: "#1A1A2E",
     flex: 1,
   },
   searchWrapper: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#16161F",
+    backgroundColor: "#FFFFFF",
     marginHorizontal: 20,
     marginTop: 16,
     marginBottom: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#252535",
+    borderColor: "#E5E7EB",
     paddingHorizontal: 12,
     height: 44,
   },
@@ -115,7 +116,7 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    color: "#F0F0FF",
+    color: "#1A1A2E",
     fontSize: 14,
     paddingVertical: 8,
   },
@@ -125,7 +126,7 @@ const styles = StyleSheet.create({
   },
   resultText: {
     fontSize: 12,
-    color: "#6B6B7E",
+    color: "#6B7280",
   },
   list: {
     paddingHorizontal: 20,
@@ -138,10 +139,10 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 16,
-    color: "#6B6B7E",
+    color: "#6B7280",
   },
   errorText: {
     fontSize: 14,
-    color: "#FF6B6B",
+    color: "#EF4444",
   },
 });

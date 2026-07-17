@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
   totalValue: {
     fontSize: 18,
     fontWeight: "700",
-    color: "#6C5CE7",
+    color: "#6366F1",
   },
   itemCount: {
     fontSize: 11,
@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   checkoutBtn: {
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#6366F1",
   },
   checkoutBtnText: {
     color: "#fff",

@@ -65,7 +65,7 @@ export default function ExploreScreen() {
         <>
           {loading ? (
             <View style={styles.center}>
-              <ActivityIndicator size="large" color="#6C5CE7" />
+              <ActivityIndicator size="large" color="#6366F1" />
             </View>
           ) : error ? (
             <View style={styles.center}>
@@ -91,7 +91,7 @@ export default function ExploreScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#0A0A0F",
+    backgroundColor: "#EEF2FF",
   },
 
   // Center loading/error

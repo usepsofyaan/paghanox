@@ -1,10 +1,22 @@
 import { Platform } from "react-native";
 
-// ─── Brand Colors ────────────────────────────────────────────────────────────
+// ─── Brand Colors - Blue-Purple & Gold Theme ─────────────────────────────────
 
 const brand = {
-  violet: "#6c63ff",
-  violetMuted: "#6c63ff20",
+  // Primary Blue-Purple
+  blue: "#6366F1",
+  blueLight: "#818CF8",
+  blueMuted: "#E0E7FF",
+
+  // Gold Accent
+  gold: "#EAB308",
+  goldLight: "#FDE047",
+  goldMuted: "#FEF9C3",
+  goldDark: "#CA8A04",
+
+  // Legacy colors (kept for compatibility)
+  violet: "#6366F1",
+  violetMuted: "#6366F120",
   teal: "#00c896",
   coral: "#ff6b35",
   rose: "#ff4d6d",
@@ -29,17 +41,17 @@ export const Colors = {
     tabBarBorder: "#e8eaed",
 
     // accent
-    tint: brand.violet,
-    tintMuted: brand.violetMuted,
+    tint: brand.blue,
+    tintMuted: brand.blueMuted,
     icon: "#687076",
     tabIconDefault: "#4a5068",
-    tabIconSelected: brand.violet,
+    tabIconSelected: brand.blue,
 
     // semantic
     success: "#00c896",
-    warning: "#f59e0b",
+    warning: brand.gold,
     danger: brand.rose,
-    info: "#378add",
+    info: brand.blue,
 
     // misc
     border: "#e8eaed",
@@ -63,17 +75,17 @@ export const Colors = {
     tabBarBorder: "#1e2130",
 
     // accent
-    tint: brand.violet,
-    tintMuted: brand.violetMuted,
+    tint: brand.blue,
+    tintMuted: brand.blueMuted,
     icon: "#8b92a9",
     tabIconDefault: "#4a5068",
-    tabIconSelected: brand.violet,
+    tabIconSelected: brand.blue,
 
     // semantic
     success: "#00c896",
-    warning: "#f59e0b",
+    warning: brand.gold,
     danger: brand.rose,
-    info: "#378add",
+    info: brand.blue,
 
     // misc
     border: "#1e2130",

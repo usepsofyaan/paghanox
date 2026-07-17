@@ -6,10 +6,10 @@ import { SafeAreaView } from "react-native-safe-area-context";
 // ─── Colors ───────────────────────────────────────────────────────────────────
 
 const Colors = {
-  primary: "#2563EB",
-  primaryDark: "#1D4ED8",
-  primaryLight: "#DBEAFE",
-  primaryMuted: "#EFF6FF",
+  primary: "#6366F1",
+  primaryDark: "#4F46E5",
+  primaryLight: "#E0E7FF",
+  primaryMuted: "#EEF2FF",
   white: "#FFFFFF",
   background: "#F8FAFC",
   text: "#1E293B",
@@ -17,7 +17,7 @@ const Colors = {
   textMuted: "#94A3B8",
   border: "#E2E8F0",
   success: "#10B981",
-  warning: "#F59E0B",
+  warning: "#EAB308",
   danger: "#EF4444",
 };
 

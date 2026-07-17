@@ -136,9 +136,9 @@ export default function HomeScreen() {
 
   const quickMenus: MenuItem[] = [
     { id: "goobar", title: "Goobar", icon: require("../../assets/images/goobar.png"), color: "#1a1d7a", bg: "#7c7cde", route: "/goobar" },
-    { id: "jasaku", title: "Jasaku", icon: require("../../assets/images/jasaku.png"), color: "#B45309", bg: "#FEF3C7", route: "/jasaku" },
+    { id: "jasaku", title: "Jasaku", icon: require("../../assets/images/jasaku.png"), color: "#CA8A04", bg: "#FEF9C3", route: "/jasaku" },
     { id: "foodper", title: "Foodper", icon: require("../../assets/images/foodper.png"), color: "#BE123C", bg: "#FFE4E6", route: "/foodper" },
-    { id: "gojper", title: "Gojper", icon: require("../../assets/images/gojper.png"), color: "#1D4ED8", bg: "#DBEAFE", route: "/gojper" },
+    { id: "gojper", title: "Gojper", icon: require("../../assets/images/gojper.png"), color: "#6366F1", bg: "#E0E7FF", route: "/gojper" },
   ];
 
   const feedData: FeedItem[] = useMemo(() => {
@@ -158,7 +158,7 @@ export default function HomeScreen() {
           subtitle: "Berlaku untuk pembelian min. Rp50.000",
           icon: "bicycle-outline",
           tag: "🚚 Gratis Ongkir",
-          tagColor: "#0F9D58",
+          tagColor: "#EAB308",
         },
         {
           id: "3",
@@ -166,7 +166,7 @@ export default function HomeScreen() {
           subtitle: "Rekomendasi khusus berdasarkan minat kamu",
           icon: "sparkles-outline",
           tag: "✨ Baru",
-          tagColor: "#6C47FF",
+          tagColor: "#6366F1",
         },
       ];
     }
@@ -186,7 +186,7 @@ export default function HomeScreen() {
           subtitle: "Performa toko kamu meningkat hari ini",
           icon: "trending-up-outline",
           tag: "📈 Naik",
-          tagColor: "#0F9D58",
+          tagColor: "#EAB308",
         },
       ];
     }
@@ -197,7 +197,7 @@ export default function HomeScreen() {
         subtitle: "Lokasi terdekat ada di Jl. Sudirman No. 12",
         icon: "navigate-outline",
         tag: "📍 Terdekat",
-        tagColor: "#1D4ED8",
+        tagColor: "#6366F1",
       },
       {
         id: "2",
@@ -205,7 +205,7 @@ export default function HomeScreen() {
         subtitle: "Tinggal 3 pengiriman lagi untuk bonus harian",
         icon: "trophy-outline",
         tag: "🏆 Target",
-        tagColor: "#B45309",
+        tagColor: "#CA8A04",
       },
     ];
   }, [role]);
@@ -251,7 +251,7 @@ export default function HomeScreen() {
             {/* Pickup Row */}
             <TouchableOpacity style={styles.locationRow} onPress={handlePickupPress} activeOpacity={0.7}>
               <View style={styles.locationIconWrapper}>
-                <View style={[styles.locationDot, { backgroundColor: "#0F9D58" }]} />
+                <View style={[styles.locationDot, { backgroundColor: "#6366F1" }]} />
               </View>
               <View style={styles.locationContent}>
                 <Text style={styles.locationLabel}>Pickup</Text>
@@ -274,19 +274,19 @@ export default function HomeScreen() {
                 <Text style={styles.locationLabel}>Tujuan</Text>
                 <Text style={[styles.locationAddress, !destinationFromRedux && styles.locationPlaceholder]}>{destinationFromRedux ? getShortAddress(destinationFromRedux.address) : "Pilih tujuan"}</Text>
               </View>
-              <Ionicons name="add-circle-outline" size={22} color="#0F9D58" />
+              <Ionicons name="add-circle-outline" size={22} color="#6366F1" />
             </TouchableOpacity>
 
             {/* Route Info (shown when both locations selected) */}
             {destinationFromRedux && routeDistance && (
               <View style={styles.routeInfo}>
                 <View style={styles.routeInfoItem}>
-                  <Ionicons name="location-outline" size={14} color="#0F9D58" />
+                  <Ionicons name="location-outline" size={14} color="#6366F1" />
                   <Text style={styles.routeInfoText}>{routeDistance}</Text>
                 </View>
                 <View style={styles.routeInfoDivider} />
                 <View style={styles.routeInfoItem}>
-                  <Ionicons name="wallet-outline" size={14} color="#0F9D58" />
+                  <Ionicons name="wallet-outline" size={14} color="#6366F1" />
                   <Text style={styles.routeInfoText}>Mulai {estimatedPrice}</Text>
                 </View>
               </View>
@@ -313,7 +313,7 @@ export default function HomeScreen() {
           {/* Top Row */}
           <View style={styles.saldoTopRow}>
             <View style={styles.saldoBadge}>
-              <Ionicons name="wallet-outline" size={13} color="#A7F3D0" />
+              <Ionicons name="wallet-outline" size={13} color="#C7D2FE" />
               <Text style={styles.saldoBadgeText}>Paghanox Pay</Text>
             </View>
             <TouchableOpacity onPress={() => setSaldoVisible(!saldoVisible)} style={styles.eyeBtn}>
@@ -344,11 +344,11 @@ export default function HomeScreen() {
 
             <View style={styles.saldoActions}>
               <TouchableOpacity style={styles.saldoActionBtn}>
-                <Ionicons name="add-circle-outline" size={16} color="#0F9D58" />
+                <Ionicons name="add-circle-outline" size={16} color="#6366F1" />
                 <Text style={styles.saldoActionText}>Top Up</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.saldoActionBtn, { marginLeft: 8 }]}>
-                <Ionicons name="arrow-up-circle-outline" size={16} color="#0F9D58" />
+                <Ionicons name="arrow-up-circle-outline" size={16} color="#6366F1" />
                 <Text style={styles.saldoActionText}>Tarik</Text>
               </TouchableOpacity>
             </View>
@@ -394,7 +394,7 @@ export default function HomeScreen() {
             <Image source={require("../../assets/images/banner2.jpeg")} style={styles.banner} />
             {/* Placeholder Banner */}
             <View style={[styles.banner, styles.placeholderBanner]}>
-              <Ionicons name="gift-outline" size={36} color="#0F9D58" />
+              <Ionicons name="gift-outline" size={36} color="#6366F1" />
               <Text style={styles.placeholderText}>Promo Spesial</Text>
             </View>
           </ScrollView>
@@ -416,7 +416,7 @@ export default function HomeScreen() {
             renderItem={({ item, index }) => (
               <TouchableOpacity style={styles.feedCard} activeOpacity={0.85}>
                 <View style={styles.feedIconWrap}>
-                  <Ionicons name={item.icon} size={22} color="#0F9D58" />
+                  <Ionicons name={item.icon} size={22} color="#6366F1" />
                 </View>
                 <View style={styles.feedContent}>
                   <Text style={styles.feedTitle}>{item.title}</Text>
@@ -446,7 +446,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F0FAF4",
+    backgroundColor: "#EEF2FF",
   },
 
   /* ---- HEADER ---- */
@@ -468,10 +468,10 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "#0F9D58",
+    backgroundColor: "#6366F1",
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#0F9D58",
+    shadowColor: "#6366F1",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.35,
     shadowRadius: 8,
@@ -489,9 +489,9 @@ const styles = StyleSheet.create({
     width: 11,
     height: 11,
     borderRadius: 6,
-    backgroundColor: "#34D399",
+    backgroundColor: "#818CF8",
     borderWidth: 2,
-    borderColor: "#F0FAF4",
+    borderColor: "#EEF2FF",
   },
   greetingBlock: {
     flex: 1,
@@ -589,7 +589,7 @@ const styles = StyleSheet.create({
   routeInfo: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#E8F5E9",
+    backgroundColor: "#E0E7FF",
     borderRadius: 10,
     paddingVertical: 8,
     paddingHorizontal: 12,
@@ -602,14 +602,14 @@ const styles = StyleSheet.create({
   },
   routeInfoText: {
     fontSize: 12,
-    color: "#0F9D58",
+    color: "#6366F1",
     fontWeight: "600",
     marginLeft: 4,
   },
   routeInfoDivider: {
     width: 1,
     height: 16,
-    backgroundColor: "#D1FAE5",
+    backgroundColor: "#C7D2FE",
     marginHorizontal: 12,
   },
 
@@ -619,13 +619,13 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   confirmButton: {
-    backgroundColor: "#0F9D58",
+    backgroundColor: "#6366F1",
     borderRadius: 14,
     paddingVertical: 14,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#0F9D58",
+    shadowColor: "#6366F1",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
@@ -643,10 +643,10 @@ const styles = StyleSheet.create({
     marginHorizontal: 20,
     marginTop: 12,
     borderRadius: 24,
-    backgroundColor: "#0F9D58",
+    backgroundColor: "#6366F1",
     padding: 20,
     overflow: "hidden",
-    shadowColor: "#0F9D58",
+    shadowColor: "#6366F1",
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.45,
     shadowRadius: 16,
@@ -686,7 +686,7 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   saldoBadgeText: {
-    color: "#A7F3D0",
+    color: "#C7D2FE",
     fontSize: 12,
     fontWeight: "700",
     letterSpacing: 0.3,
@@ -760,7 +760,7 @@ const styles = StyleSheet.create({
   saldoActionText: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#0F9D58",
+    color: "#6366F1",
   },
 
   /* ---- SECTION ---- */
@@ -784,7 +784,7 @@ const styles = StyleSheet.create({
   },
   seeAll: {
     fontSize: 13,
-    color: "#0F9D58",
+    color: "#6366F1",
     fontWeight: "600",
     marginBottom: 14,
   },
@@ -827,14 +827,14 @@ const styles = StyleSheet.create({
     resizeMode: "cover",
   },
   placeholderBanner: {
-    backgroundColor: "#E8F5E9",
+    backgroundColor: "#E0E7FF",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
     marginRight: 20,
   },
   placeholderText: {
-    color: "#0F9D58",
+    color: "#6366F1",
     fontWeight: "700",
     fontSize: 15,
   },
@@ -847,7 +847,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     flexDirection: "row",
     alignItems: "center",
-    shadowColor: "#0F9D58",
+    shadowColor: "#6366F1",
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.08,
     shadowRadius: 10,
@@ -857,7 +857,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 14,
-    backgroundColor: "#E8F5E9",
+    backgroundColor: "#E0E7FF",
     alignItems: "center",
     justifyContent: "center",
     marginRight: 14,
@@ -894,13 +894,13 @@ const styles = StyleSheet.create({
     marginTop: 24,
   },
   ctaButton: {
-    backgroundColor: "#0F9D58",
+    backgroundColor: "#6366F1",
     borderRadius: 18,
     paddingVertical: 16,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#0F9D58",
+    shadowColor: "#6366F1",
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.4,
     shadowRadius: 12,

@@ -82,8 +82,8 @@ export default function ServiceSelectionScreen() {
         description: "Jasa خدمات & perbaikan",
         estimatedTime: "~45 menit",
         estimatedPrice: jasakuFare.formattedTotal,
-        color: "#B45309",
-        bgColor: "#FEF3C7",
+        color: "#CA8A04",
+        bgColor: "#FEF9C3",
       },
       {
         id: "foodper",
@@ -102,8 +102,8 @@ export default function ServiceSelectionScreen() {
         description: "Taksi & ojol",
         estimatedTime: routeInfo.estimatedTimeFormatted,
         estimatedPrice: gojperFare.formattedTotal,
-        color: "#1D4ED8",
-        bgColor: "#DBEAFE",
+        color: "#6366F1",
+        bgColor: "#E0E7FF",
       },
     ];
   }, [routeInfo]);

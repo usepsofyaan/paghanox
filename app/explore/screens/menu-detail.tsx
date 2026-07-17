@@ -31,7 +31,7 @@ export default function MenuDetailScreen() {
     distance: params.distance ? String(params.distance) : "",
     description: String(params.description || "Menu lezat dari restoran terpercaya"),
     originalPrice: parsePrice(params.originalPrice) || undefined,
-    thumbBg: String(params.thumbBg || "#2D1B69"),
+    thumbBg: String(params.thumbBg || "#E0E7FF"),
   };
 
   const handleAddToCart = () => {

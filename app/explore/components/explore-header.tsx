@@ -100,7 +100,7 @@ export default function ExploreHeader({ onCategoryChange, searchQuery, onSearchC
 
       {/* Category Chips — ganti onPress */}
       {loadingCategories ? (
-        <ActivityIndicator size="small" color="#6C5CE7" style={{ marginVertical: 12 }} />
+        <ActivityIndicator size="small" color="#6366F1" style={{ marginVertical: 12 }} />
       ) : (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryRow}>
           {categories.map((cat) => (
@@ -132,20 +132,20 @@ const styles = StyleSheet.create({
   },
   greeting: {
     fontSize: 13,
-    color: "#6B6B7E",
+    color: "#6B7280",
     marginBottom: 4,
   },
   title: {
     fontSize: 26,
     fontWeight: "700",
-    color: "#F0F0FF",
+    color: "#1A1A2E",
     letterSpacing: -0.5,
   },
   avatar: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#6366F1",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -157,11 +157,11 @@ const styles = StyleSheet.create({
   searchWrapper: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#16161F",
+    backgroundColor: "#F3F4F6",
     borderRadius: 14,
     paddingHorizontal: 14,
     borderWidth: 1,
-    borderColor: "#252535",
+    borderColor: "#E5E7EB",
     marginBottom: 16,
   },
   searchIcon: {
@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 13,
     fontSize: 14,
-    color: "#F0F0FF",
+    color: "#1A1A2E",
   },
   clearBtn: {
     padding: 4,
@@ -179,24 +179,22 @@ const styles = StyleSheet.create({
   filterBtn: {
     width: 28,
     height: 28,
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#6366F1",
     borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
   },
   banner: {
-    backgroundColor: "#2D1B69",
+    backgroundColor: "#6366F1",
     borderRadius: 16,
     padding: 18,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#3D2B8A",
     marginBottom: 20,
   },
   badgeWrapper: {
-    backgroundColor: "#FF6B35",
+    backgroundColor: "#EAB308",
     borderRadius: 6,
     paddingHorizontal: 10,
     paddingVertical: 4,
@@ -212,12 +210,12 @@ const styles = StyleSheet.create({
   bannerTitle: {
     fontSize: 18,
     fontWeight: "700",
-    color: "#F0F0FF",
+    color: "#FFFFFF",
     lineHeight: 24,
   },
   bannerSub: {
     fontSize: 12,
-    color: "#9B8EC4",
+    color: "#C7D2FE",
     marginTop: 6,
   },
   bannerEmoji: {
@@ -233,11 +231,11 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 16,
     fontWeight: "700",
-    color: "#F0F0FF",
+    color: "#1A1A2E",
   },
   seeAll: {
     fontSize: 13,
-    color: "#6C5CE7",
+    color: "#6366F1",
     fontWeight: "600",
   },
   categoryRow: {
@@ -245,19 +243,19 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
   },
   chip: {
-    backgroundColor: "#16161F",
+    backgroundColor: "#FFFFFF",
     borderRadius: 20,
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderWidth: 1,
-    borderColor: "#252535",
+    borderColor: "#E5E7EB",
   },
   chipActive: {
-    backgroundColor: "#6C5CE7",
-    borderColor: "#6C5CE7",
+    backgroundColor: "#6366F1",
+    borderColor: "#6366F1",
   },
   chipText: {
-    color: "#8A8A9A",
+    color: "#6B7280",
     fontSize: 12,
     fontWeight: "500",
   },
@@ -270,27 +268,27 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   productCard: {
-    backgroundColor: "#16161F",
+    backgroundColor: "#FFFFFF",
     borderRadius: 12,
     padding: 12,
     borderWidth: 1,
-    borderColor: "#252535",
+    borderColor: "#E5E7EB",
     minWidth: 130,
   },
   productName: {
-    color: "#F0F0FF",
+    color: "#1A1A2E",
     fontSize: 13,
     fontWeight: "600",
     marginBottom: 4,
     textTransform: "capitalize",
   },
   productPrice: {
-    color: "#6C5CE7",
+    color: "#6366F1",
     fontSize: 12,
     fontWeight: "600",
   },
   emptyText: {
-    color: "#6B6B7E",
+    color: "#6B7280",
     fontSize: 13,
     textAlign: "center",
     marginVertical: 16,

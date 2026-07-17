@@ -13,19 +13,21 @@ import { RootState } from "@/redux/index";
 // ─── Colors ───────────────────────────────────────────────────────────────────
 
 const Colors = {
-  primary: "#1D4ED8",
-  primaryDark: "#1E40AF",
-  primaryLight: "#DBEAFE",
-  primaryMuted: "#EFF6FF",
+  primary: "#6366F1",
+  primaryDark: "#4F46E5",
+  primaryLight: "#E0E7FF",
+  primaryMuted: "#EEF2FF",
   white: "#FFFFFF",
-  background: "#F0F4FF",
+  background: "#F8FAFC",
   text: "#1E293B",
   textSecondary: "#64748B",
   textMuted: "#94A3B8",
   border: "#E2E8F0",
   success: "#10B981",
   successLight: "#D1FAE5",
-  warning: "#F59E0B",
+  warning: "#EAB308",
+  warningLight: "#FEF9C3",
+  warningDark: "#CA8A04",
   danger: "#EF4444",
   cardBg: "#FFFFFF",
 };
@@ -640,7 +642,7 @@ const styles = StyleSheet.create({
   promoBanner: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FEF3C7",
+    backgroundColor: "#FEF9C3",
     borderRadius: 12,
     padding: 12,
     marginTop: 12,

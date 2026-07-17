@@ -56,7 +56,7 @@ export default function ExploreCard({ item }: any) {
         distance: item.distance || "",
         description: item.description || "Menu lezat dari restoran terpercaya",
         originalPrice: item.originalPrice || 0,
-        thumbBg: item.thumbBg || "#2D1B69",
+        thumbBg: item.thumbBg || "#E0E7FF",
       },
     });
   };
@@ -64,7 +64,7 @@ export default function ExploreCard({ item }: any) {
   return (
     <TouchableOpacity style={styles.card} activeOpacity={0.75} onPress={handleCardPress}>
       {/* Thumbnail */}
-      <View style={[styles.thumbnail, { backgroundColor: item.thumbBg ?? "#2D1B69" }]}>{item.image ? <Image style={styles.emoji} source={{ uri: item.image }} resizeMode="cover" /> : <Text style={styles.fallbackEmoji}>🍽️</Text>}</View>
+      <View style={[styles.thumbnail, { backgroundColor: item.thumbBg ?? "#E0E7FF" }]}>{item.image ? <Image style={styles.emoji} source={{ uri: item.image }} resizeMode="cover" /> : <Text style={styles.fallbackEmoji}>🍽️</Text>}</View>
 
       {/* Info */}
       <View style={styles.info}>
@@ -100,10 +100,10 @@ export default function ExploreCard({ item }: any) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: "#16161F",
+    backgroundColor: "#FFFFFF",
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: "#252535",
+    borderColor: "#E5E7EB",
     flexDirection: "row",
     overflow: "hidden",
     marginBottom: 12,
@@ -134,17 +134,17 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 14,
     fontWeight: "700",
-    color: "#F0F0FF",
+    color: "#1A1A2E",
   },
   location: {
     fontSize: 12,
-    color: "#6B6B7E",
+    color: "#6B7280",
     marginTop: 3,
   },
   ratingBadge: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#1A2E1A",
+    backgroundColor: "#E0E7FF",
     borderRadius: 6,
     paddingHorizontal: 7,
     paddingVertical: 3,
@@ -152,12 +152,12 @@ const styles = StyleSheet.create({
   },
   ratingStar: {
     fontSize: 11,
-    color: "#4ADE80",
+    color: "#6366F1",
   },
   ratingText: {
     fontSize: 11,
     fontWeight: "700",
-    color: "#4ADE80",
+    color: "#6366F1",
   },
   bottomRow: {
     flexDirection: "row",
@@ -167,18 +167,18 @@ const styles = StyleSheet.create({
   },
   originalPrice: {
     fontSize: 11,
-    color: "#6B6B7E",
+    color: "#9CA3AF",
     textDecorationLine: "line-through",
   },
   price: {
     fontSize: 14,
     fontWeight: "700",
-    color: "#6C5CE7",
+    color: "#6366F1",
   },
   addBtn: {
     width: 28,
     height: 28,
-    backgroundColor: "#6C5CE7",
+    backgroundColor: "#6366F1",
     borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",

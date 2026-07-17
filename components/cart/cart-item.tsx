@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
   price: {
     fontSize: 14,
     fontWeight: "700",
-    color: "#6C5CE7",
+    color: "#6366F1",
   },
   quantityControl: {
     flexDirection: "row",
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#ff4d6d40",
   },
   plusBtn: {
-    backgroundColor: "#6c63ff40",
+    backgroundColor: "#6366F140",
   },
   quantity: {
     fontSize: 13,

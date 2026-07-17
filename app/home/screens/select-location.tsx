@@ -72,7 +72,7 @@ const ModeConfig = {
 const LocationTypeConfig = {
   search: { icon: "location", iconColor: "#0F9D58", bgColor: "#E8F5E9" },
   recent: { icon: "time", iconColor: "#6B7280", bgColor: "#E8F5E9" },
-  favorite: { icon: "star", iconColor: "#B45309", bgColor: "#FEF3C7" },
+  favorite: { icon: "star", iconColor: "#CA8A04", bgColor: "#FEF9C3" },
   currentLocation: { icon: "navigate", iconColor: "#0F9D58", bgColor: "#E8F5E9" },
 } as const;
 

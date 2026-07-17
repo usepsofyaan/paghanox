@@ -92,7 +92,7 @@ export default function CartScreen() {
         <ThemedText type="title">Keranjang</ThemedText>
         {totalItems > 0 && (
           <View style={styles.badgeContainer}>
-            <ThemedText style={{ color: "#6c63ff" }}>{totalItems}</ThemedText>
+            <ThemedText style={{ color: "#6366F1" }}>{totalItems}</ThemedText>
           </View>
         )}
       </View>
@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
     borderBottomColor: "#252535",
   },
   badgeContainer: {
-    backgroundColor: "#6c63ff20",
+    backgroundColor: "#6366F120",
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,

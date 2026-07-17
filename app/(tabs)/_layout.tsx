@@ -11,7 +11,6 @@ import { Platform } from "react-native";
 export default function TabLayout() {
   const colorScheme = useColorScheme();
   const theme = Colors[colorScheme ?? "light"];
-  const isDark = colorScheme === "dark";
   const insets = useSafeAreaInsets();
 
   return (
@@ -25,13 +24,13 @@ export default function TabLayout() {
             height: Platform.OS === "ios" ? 88 : 64 + insets.bottom,
             paddingBottom: Platform.OS === "ios" ? 20 : insets.bottom + 8,
             paddingTop: 0,
-            backgroundColor: isDark ? "#13151f" : "#ffffff",
-            borderTopWidth: 0.5,
-            borderTopColor: isDark ? "#1e2130" : "#e8eaed",
+            backgroundColor: "#ffffff",
+            borderTopWidth: 1,
+            borderTopColor: "#E5E7EB",
             // iOS shadow
-            shadowColor: isDark ? "#000" : "#1a1a2e",
+            shadowColor: "#1a1a2e",
             shadowOffset: { width: 0, height: -4 },
-            shadowOpacity: isDark ? 0.4 : 0.08,
+            shadowOpacity: 0.08,
             shadowRadius: 12,
             // Android elevation
             elevation: 16,
