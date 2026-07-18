@@ -6,9 +6,10 @@ import { RootState } from "@/redux/index";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Animated, Dimensions, FlatList, Image, ImageSourcePropType, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Animated, Dimensions, FlatList, Image, ImageSourcePropType, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useSelector } from "react-redux";
+import useExplore from "@/app/explore/hooks/use-explore";
 
 const { width } = Dimensions.get("window");
 
@@ -40,6 +41,13 @@ export default function HomeScreen() {
   const destinationFromRedux = useSelector(selectDestinationLocation);
 
   const role: Role = "buyer";
+
+  // Search modal state
+  const [isSearchVisible, setIsSearchVisible] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  // Fetch all products from explore
+  const { data: products } = useExplore("Semua");
 
   // Use custom hook untuk location
   const { location, loading: locationLoading, error: locationError, refetch: refetchLocation } = useUserLocation();
@@ -109,6 +117,23 @@ export default function HomeScreen() {
     console.log(`Menu pressed: ${menuId}`);
   };
 
+  // Search handlers
+  const handleSearchPress = () => {
+    setIsSearchVisible(true);
+  };
+
+  const handleSearchClose = () => {
+    setIsSearchVisible(false);
+    setSearchQuery("");
+  };
+
+  const handleSearchItemPress = (route: string) => {
+    handleSearchClose();
+    if (route) {
+      router.push(route);
+    }
+  };
+
   // Animated values
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(30)).current;
@@ -140,6 +165,30 @@ export default function HomeScreen() {
     { id: "foodper", title: "Foodper", icon: require("../../assets/images/foodper.png"), color: "#BE123C", bg: "#FFE4E6", route: "/foodper" },
     { id: "gojper", title: "Gojper", icon: require("../../assets/images/gojper.png"), color: "#6366F1", bg: "#E0E7FF", route: "/gojper" },
   ];
+
+  // Search logic for menu services
+  const filteredMenus = useMemo(() => {
+    if (!searchQuery.trim()) return [];
+    const query = searchQuery.toLowerCase();
+    return quickMenus.filter(
+      (menu) =>
+        menu.title.toLowerCase().includes(query) ||
+        menu.id.toLowerCase().includes(query)
+    );
+  }, [searchQuery, quickMenus]);
+
+  // Search logic for products from explore
+  const filteredProducts = useMemo(() => {
+    if (!searchQuery.trim() || !products) return [];
+    const query = searchQuery.toLowerCase();
+    return products.filter(
+      (product) =>
+        product.name.toLowerCase().includes(query) ||
+        product.category.toLowerCase().includes(query)
+    );
+  }, [searchQuery, products]);
+
+  const isSearching = searchQuery.length > 0;
 
   const feedData: FeedItem[] = useMemo(() => {
     if (role === "buyer") {
@@ -240,7 +289,7 @@ export default function HomeScreen() {
                 <Ionicons name="notifications-outline" size={22} color="#1A1A2E" />
                 <View style={styles.notifBadge} />
               </TouchableOpacity>
-              <TouchableOpacity style={[styles.actionBtn, { marginLeft: 10 }]}>
+              <TouchableOpacity style={[styles.actionBtn, { marginLeft: 10 }]} onPress={handleSearchPress}>
                 <Ionicons name="search-outline" size={22} color="#1A1A2E" />
               </TouchableOpacity>
             </View>
@@ -439,6 +488,129 @@ export default function HomeScreen() {
           </TouchableOpacity>
         </View>
       </ScrollView>
+
+      {/* ===== SEARCH MODAL ===== */}
+      <Modal
+        visible={isSearchVisible}
+        animationType="slide"
+        transparent={true}
+        onRequestClose={handleSearchClose}
+      >
+        <View style={styles.searchModalOverlay}>
+          <View style={styles.searchModalContent}>
+            {/* Search Header */}
+            <View style={styles.searchModalHeader}>
+              <View style={styles.searchModalBar}>
+                <Ionicons name="search-outline" size={20} color="#9CA3AF" />
+                <TextInput
+                  style={styles.searchModalInput}
+                  placeholder="Cari layanan atau produk..."
+                  placeholderTextColor="#9CA3AF"
+                  value={searchQuery}
+                  onChangeText={setSearchQuery}
+                  autoFocus
+                />
+                {searchQuery.length > 0 && (
+                  <TouchableOpacity onPress={() => setSearchQuery("")}>
+                    <Ionicons name="close-circle" size={20} color="#9CA3AF" />
+                  </TouchableOpacity>
+                )}
+              </View>
+              <TouchableOpacity style={styles.searchCancelBtn} onPress={handleSearchClose}>
+                <Text style={styles.searchCancelText}>Batal</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Search Results */}
+            <ScrollView style={styles.searchResults} showsVerticalScrollIndicator={false}>
+              {isSearching ? (
+                <View style={styles.searchResultsContainer}>
+                  <Text style={styles.searchResultsTitle}>Hasil pencarian "{searchQuery}"</Text>
+
+                  {/* Filtered Menus */}
+                  {filteredMenus.length > 0 && (
+                    <View style={styles.searchSection}>
+                      <Text style={styles.searchSectionTitle}>Layanan</Text>
+                      {filteredMenus.map((item, index) => (
+                        <TouchableOpacity
+                          key={`menu-${index}`}
+                          style={styles.searchResultItem}
+                          onPress={() => handleSearchItemPress(item.route)}
+                          activeOpacity={0.75}
+                        >
+                          <View style={[styles.searchResultIcon, { backgroundColor: item.bg }]}>
+                            <Image source={item.icon} style={{ width: 32, height: 32 }} />
+                          </View>
+                          <View style={styles.searchResultContent}>
+                            <Text style={styles.searchResultTitle}>{item.title}</Text>
+                            <Text style={styles.searchResultSubtitle}>Layanan {item.title}</Text>
+                          </View>
+                          <Ionicons name="chevron-forward" size={18} color="#CBD5E1" />
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  )}
+
+                  {/* Filtered Products */}
+                  {filteredProducts.length > 0 && (
+                    <View style={styles.searchSection}>
+                      <Text style={styles.searchSectionTitle}>Produk</Text>
+                      {filteredProducts.map((product) => (
+                        <TouchableOpacity
+                          key={product.id}
+                          style={styles.searchProductItem}
+                          activeOpacity={0.75}
+                        >
+                          <View style={styles.searchProductImage}>
+                            <Ionicons name="cube-outline" size={24} color="#6366F1" />
+                          </View>
+                          <View style={styles.searchResultContent}>
+                            <Text style={styles.searchResultTitle}>{product.name}</Text>
+                            <Text style={styles.searchResultSubtitle}>{product.category}</Text>
+                          </View>
+                          <View style={styles.searchProductPrice}>
+                            <Text style={styles.searchProductPriceText}>Rp {product.price.toLocaleString("id-ID")}</Text>
+                          </View>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  )}
+
+                  {/* Empty State */}
+                  {filteredMenus.length === 0 && filteredProducts.length === 0 && (
+                    <View style={styles.searchEmptyContainer}>
+                      <Ionicons name="search-outline" size={50} color="#CBD5E1" />
+                      <Text style={styles.searchEmptyText}>Tidak ada hasil untuk "{searchQuery}"</Text>
+                      <Text style={styles.searchEmptySubtext}>Coba kata kunci lain</Text>
+                    </View>
+                  )}
+                </View>
+              ) : (
+                <View style={styles.searchSuggestionsContainer}>
+                  <Text style={styles.searchSuggestionsTitle}>Layanan Tersedia</Text>
+                  {quickMenus.map((item, index) => (
+                    <TouchableOpacity
+                      key={index}
+                      style={styles.searchResultItem}
+                      onPress={() => handleSearchItemPress(item.route)}
+                      activeOpacity={0.75}
+                    >
+                      <View style={[styles.searchResultIcon, { backgroundColor: item.bg }]}>
+                        <Image source={item.icon} style={{ width: 32, height: 32 }} />
+                      </View>
+                      <View style={styles.searchResultContent}>
+                        <Text style={styles.searchResultTitle}>{item.title}</Text>
+                        <Text style={styles.searchResultSubtitle}>Layanan {item.title}</Text>
+                      </View>
+                      <Ionicons name="chevron-forward" size={18} color="#CBD5E1" />
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              )}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -911,5 +1083,168 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: "800",
     letterSpacing: 0.2,
+  },
+
+  /* ---- SEARCH MODAL ---- */
+  searchModalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    justifyContent: "flex-start",
+  },
+  searchModalContent: {
+    backgroundColor: "#EEF2FF",
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
+    paddingTop: 50,
+    maxHeight: "80%",
+  },
+  searchModalHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingBottom: 16,
+    gap: 12,
+  },
+  searchModalBar: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "white",
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
+  searchModalInput: {
+    flex: 1,
+    marginLeft: 10,
+    fontSize: 15,
+    color: "#1A1A2E",
+    padding: 0,
+  },
+  searchCancelBtn: {
+    paddingHorizontal: 4,
+  },
+  searchCancelText: {
+    fontSize: 15,
+    color: "#6366F1",
+    fontWeight: "600",
+  },
+  searchResults: {
+    maxHeight: 500,
+  },
+  searchResultsContainer: {
+    paddingHorizontal: 16,
+    paddingBottom: 20,
+  },
+  searchResultsTitle: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: "#6B7280",
+    marginBottom: 16,
+  },
+  searchEmptyContainer: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 60,
+    paddingHorizontal: 20,
+  },
+  searchEmptyText: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: "#1A1A2E",
+    marginTop: 16,
+  },
+  searchEmptySubtext: {
+    fontSize: 14,
+    color: "#9CA3AF",
+    marginTop: 4,
+  },
+  searchSuggestionsContainer: {
+    paddingHorizontal: 16,
+    paddingBottom: 20,
+  },
+  searchSuggestionsTitle: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: "#6B7280",
+    marginBottom: 16,
+  },
+  searchResultItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "white",
+    borderRadius: 16,
+    padding: 14,
+    marginBottom: 10,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  searchResultIcon: {
+    width: 50,
+    height: 50,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 14,
+  },
+  searchResultContent: {
+    flex: 1,
+  },
+  searchResultTitle: {
+    fontSize: 15,
+    fontWeight: "700",
+    color: "#1A1A2E",
+    marginBottom: 2,
+  },
+  searchResultSubtitle: {
+    fontSize: 13,
+    color: "#6B7280",
+  },
+  searchSection: {
+    marginBottom: 20,
+  },
+  searchSectionTitle: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#6366F1",
+    marginBottom: 12,
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+  },
+  searchProductItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "white",
+    borderRadius: 14,
+    padding: 12,
+    marginBottom: 10,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  searchProductImage: {
+    width: 50,
+    height: 50,
+    borderRadius: 10,
+    backgroundColor: "#E0E7FF",
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 12,
+  },
+  searchProductPrice: {
+    backgroundColor: "#EEF2FF",
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  searchProductPriceText: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: "#6366F1",
   },
 });
