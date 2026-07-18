@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import { signOut } from "firebase/auth";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { get, getDatabase, ref } from "firebase/database";
+import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSelector } from "react-redux";
 import { auth } from "../../lib/firebase";
 import { RootState } from "../../redux/index";
@@ -8,6 +9,34 @@ import { RootState } from "../../redux/index";
 export default function ProfileScreen() {
   const router = useRouter();
   const user = useSelector((state: RootState) => state.auth.user);
+
+  const handleMulaiJualan = async () => {
+    const user = auth.currentUser;
+
+    if (!user) {
+      Alert.alert("Error", "User tidak ditemukan");
+      return;
+    }
+
+    try {
+      const db = getDatabase();
+      const snapshot = await get(ref(db, "users/" + user.uid));
+
+      if (snapshot.exists()) {
+        const data = snapshot.val();
+
+        if (data.role === "seller" || data.role === "jasa") {
+          router.push("/seller/dashboard");
+        } else {
+          router.push("/seller/sell");
+        }
+      } else {
+        router.push("/seller/sell");
+      }
+    } catch (error) {
+      Alert.alert("Error", "Gagal mengambil data user");
+    }
+  };
 
   const handleLogout = async () => {
     await signOut(auth);
@@ -67,6 +96,9 @@ export default function ProfileScreen() {
             {/* Logout */}
             <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
               <Text style={styles.logoutText}>Logout</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.sellBtn} onPress={handleMulaiJualan}>
+              <Text style={styles.btnText}>Mulai Jualan</Text>
             </TouchableOpacity>
           </>
         ) : (
@@ -218,4 +250,17 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   signupText: { color: BLUE, fontWeight: "600", fontSize: 14 },
+  sellBtn: {
+    backgroundColor: "#10B981",
+    width: "100%",
+    padding: 14,
+    borderRadius: 10,
+    alignItems: "center",
+  },
+
+  btnText: {
+    color: "white",
+    fontWeight: "600",
+    fontSize: 16,
+  },
 });
