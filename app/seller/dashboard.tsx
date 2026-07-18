@@ -4,6 +4,7 @@ import { get, ref } from "firebase/database";
 import { useEffect } from "react";
 import { ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
+import { Colors, Shadow } from "../../constants/theme";
 import { auth, db } from "../../lib/firebase";
 import { AppDispatch, RootState } from "../../redux/index";
 import { setNamaToko } from "../../redux/slices/sellerSlice";
@@ -81,10 +82,10 @@ export default function SellerDashboard() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f4f6f8",
+    backgroundColor: Colors.light.backgroundSecondary,
   },
   header: {
-    backgroundColor: "#2ecc71",
+    backgroundColor: Colors.light.tint,
     paddingTop: 60,
     paddingBottom: 30,
     paddingHorizontal: 20,
@@ -120,7 +121,7 @@ const styles = StyleSheet.create({
     padding: 20,
     borderRadius: 18,
     marginBottom: 15,
-    elevation: 3,
+    ...Shadow.sm,
   },
   icon: {
     fontSize: 30,
@@ -131,7 +132,7 @@ const styles = StyleSheet.create({
   },
   logoutBtn: {
     marginTop: 30,
-    backgroundColor: "#e74c3c",
+    backgroundColor: Colors.light.danger,
     padding: 16,
     borderRadius: 14,
     alignItems: "center",
