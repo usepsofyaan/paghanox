@@ -1,3 +1,4 @@
+import useExplore from "@/app/explore/hooks/use-explore";
 import { useUserLocation } from "@/app/home/hooks/useUserLocation";
 import { selectDestinationLocation, selectPickupLocation } from "@/features/location/store/location.selectors";
 import { forwardGeocode, getSimpleAddress } from "@/lib/services/geolocationService";
@@ -9,7 +10,6 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Dimensions, FlatList, Image, ImageSourcePropType, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useSelector } from "react-redux";
-import useExplore from "@/app/explore/hooks/use-explore";
 
 const { width } = Dimensions.get("window");
 
@@ -170,22 +170,14 @@ export default function HomeScreen() {
   const filteredMenus = useMemo(() => {
     if (!searchQuery.trim()) return [];
     const query = searchQuery.toLowerCase();
-    return quickMenus.filter(
-      (menu) =>
-        menu.title.toLowerCase().includes(query) ||
-        menu.id.toLowerCase().includes(query)
-    );
+    return quickMenus.filter((menu) => menu.title.toLowerCase().includes(query) || menu.id.toLowerCase().includes(query));
   }, [searchQuery, quickMenus]);
 
   // Search logic for products from explore
   const filteredProducts = useMemo(() => {
     if (!searchQuery.trim() || !products) return [];
     const query = searchQuery.toLowerCase();
-    return products.filter(
-      (product) =>
-        product.name.toLowerCase().includes(query) ||
-        product.category.toLowerCase().includes(query)
-    );
+    return products.filter((product) => product.name.toLowerCase().includes(query) || product.category.toLowerCase().includes(query));
   }, [searchQuery, products]);
 
   const isSearching = searchQuery.length > 0;
@@ -267,351 +259,329 @@ export default function HomeScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
-        {/* ===== HEADER ===== */}
-        <Animated.View style={[styles.header, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
-          <View style={styles.headerTop}>
-            <View style={styles.avatarContainer}>
-              <View style={styles.avatar}>
-                <Text style={styles.avatarText}>{firstName.charAt(0).toUpperCase()}</Text>
-              </View>
-              <View style={styles.onlineDot} />
-            </View>
-
-            <View style={styles.greetingBlock}>
-              <Text style={styles.greeting}>Halo, selamat datang 👋</Text>
-              <Text style={styles.userName}>{firstName}</Text>
-            </View>
-
-            <View style={styles.headerActions}>
-              <TouchableOpacity style={styles.actionBtn}>
-                <Ionicons name="notifications-outline" size={22} color="#1A1A2E" />
-                <View style={styles.notifBadge} />
-              </TouchableOpacity>
-              <TouchableOpacity style={[styles.actionBtn, { marginLeft: 10 }]} onPress={handleSearchPress}>
-                <Ionicons name="search-outline" size={22} color="#1A1A2E" />
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          {/* Location Selection Card */}
-          <TouchableOpacity style={styles.locationCard} onPress={handlePickupPress} activeOpacity={0.7}>
-            {/* Pickup Row */}
-            <TouchableOpacity style={styles.locationRow} onPress={handlePickupPress} activeOpacity={0.7}>
-              <View style={styles.locationIconWrapper}>
-                <View style={[styles.locationDot, { backgroundColor: "#6366F1" }]} />
-              </View>
-              <View style={styles.locationContent}>
-                <Text style={styles.locationLabel}>Pickup</Text>
-                <Text style={styles.locationAddress} numberOfLines={1}>
-                  {pickupFromRedux ? getShortAddress(pickupFromRedux.address) : locationError ? "Lokasi tidak tersedia" : getShortAddress(displayAddress)}
-                </Text>
-              </View>
-              <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
-            </TouchableOpacity>
-
-            {/* Divider */}
-            <View style={styles.locationDivider} />
-
-            {/* Destination Row */}
-            <TouchableOpacity style={styles.locationRow} onPress={handleDestinationPress} activeOpacity={0.7}>
-              <View style={styles.locationIconWrapper}>
-                <View style={[styles.locationDot, { backgroundColor: "#EF4444" }]} />
-              </View>
-              <View style={styles.locationContent}>
-                <Text style={styles.locationLabel}>Tujuan</Text>
-                <Text style={[styles.locationAddress, !destinationFromRedux && styles.locationPlaceholder]}>{destinationFromRedux ? getShortAddress(destinationFromRedux.address) : "Pilih tujuan"}</Text>
-              </View>
-              <Ionicons name="add-circle-outline" size={22} color="#6366F1" />
-            </TouchableOpacity>
-
-            {/* Route Info (shown when both locations selected) */}
-            {destinationFromRedux && routeDistance && (
-              <View style={styles.routeInfo}>
-                <View style={styles.routeInfoItem}>
-                  <Ionicons name="location-outline" size={14} color="#6366F1" />
-                  <Text style={styles.routeInfoText}>{routeDistance}</Text>
+    <View style={{ flex: 1 }}>
+      <SafeAreaView style={styles.container} edges={["top"]}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
+          {/* ===== HEADER ===== */}
+          <Animated.View style={[styles.header, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
+            <View style={styles.headerTop}>
+              <View style={styles.avatarContainer}>
+                <View style={styles.avatar}>
+                  <Text style={styles.avatarText}>{firstName.charAt(0).toUpperCase()}</Text>
                 </View>
-                <View style={styles.routeInfoDivider} />
-                <View style={styles.routeInfoItem}>
-                  <Ionicons name="wallet-outline" size={14} color="#6366F1" />
-                  <Text style={styles.routeInfoText}>Mulai {estimatedPrice}</Text>
-                </View>
+                <View style={styles.onlineDot} />
               </View>
-            )}
-          </TouchableOpacity>
-        </Animated.View>
 
-        {/* ===== LOCATION CONFIRMATION BUTTON ===== */}
-        {destinationFromRedux && (
-          <Animated.View style={[styles.confirmButtonContainer, { opacity: fadeAnim }]}>
-            <TouchableOpacity style={styles.confirmButton} onPress={handleServiceSelection} activeOpacity={0.8}>
-              <Text style={styles.confirmButtonText}>Pilih Layanan</Text>
-              <Ionicons name="arrow-forward" size={20} color="white" />
-            </TouchableOpacity>
-          </Animated.View>
-        )}
-
-        {/* ===== SALDO CARD ===== */}
-        <Animated.View style={[styles.saldoCard, { opacity: fadeAnim, transform: [{ scale: scaleAnim }] }]}>
-          {/* Decorative circles */}
-          <View style={styles.saldoCircle1} />
-          <View style={styles.saldoCircle2} />
-
-          {/* Top Row */}
-          <View style={styles.saldoTopRow}>
-            <View style={styles.saldoBadge}>
-              <Ionicons name="wallet-outline" size={13} color="#C7D2FE" />
-              <Text style={styles.saldoBadgeText}>Paghanox Pay</Text>
-            </View>
-            <TouchableOpacity onPress={() => setSaldoVisible(!saldoVisible)} style={styles.eyeBtn}>
-              <Ionicons name={saldoVisible ? "eye-outline" : "eye-off-outline"} size={18} color="rgba(255,255,255,0.85)" />
-            </TouchableOpacity>
-          </View>
-
-          {/* Saldo Amount */}
-          <Text style={styles.saldoLabel}>Saldo Kamu</Text>
-          <Text style={styles.saldoAmount}>{saldoVisible ? formatRupiah(saldo) : "Rp ••••••••"}</Text>
-
-          {/* Divider */}
-          <View style={styles.saldoLine} />
-
-          {/* Bottom Row: Stats + Actions */}
-          <View style={styles.saldoBottomRow}>
-            <View style={styles.saldoStats}>
-              <View style={styles.saldoStatItem}>
-                <Text style={styles.saldoStatValue}>24</Text>
-                <Text style={styles.saldoStatLabel}>Transaksi</Text>
+              <View style={styles.greetingBlock}>
+                <Text style={styles.greeting}>Halo, selamat datang 👋</Text>
+                <Text style={styles.userName}>{firstName}</Text>
               </View>
-              <View style={styles.saldoStatDivider} />
-              <View style={styles.saldoStatItem}>
-                <Text style={styles.saldoStatValue}>4.9 ⭐</Text>
-                <Text style={styles.saldoStatLabel}>Rating</Text>
+
+              <View style={styles.headerActions}>
+                <TouchableOpacity style={styles.actionBtn}>
+                  <Ionicons name="notifications-outline" size={22} color="#1A1A2E" />
+                  <View style={styles.notifBadge} />
+                </TouchableOpacity>
+                <TouchableOpacity style={[styles.actionBtn, { marginLeft: 10 }]} onPress={handleSearchPress}>
+                  <Ionicons name="search-outline" size={22} color="#1A1A2E" />
+                </TouchableOpacity>
               </View>
             </View>
 
-            <View style={styles.saldoActions}>
-              <TouchableOpacity style={styles.saldoActionBtn}>
-                <Ionicons name="add-circle-outline" size={16} color="#6366F1" />
-                <Text style={styles.saldoActionText}>Top Up</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={[styles.saldoActionBtn, { marginLeft: 8 }]}>
-                <Ionicons name="arrow-up-circle-outline" size={16} color="#6366F1" />
-                <Text style={styles.saldoActionText}>Tarik</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </Animated.View>
-
-        {/* ===== QUICK MENU ===== */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Menu Utama</Text>
-          <View style={styles.quickMenuGrid}>
-            {quickMenus.map((item, index) => (
-              <TouchableOpacity
-                key={index}
-                style={styles.quickMenuItem}
-                activeOpacity={0.75}
-                onPress={() => {
-                  if (item.title === "Foodper") {
-                    router.push("/foodper");
-                  } else if (item.title === "Gojper") {
-                    router.push("/gojper");
-                  }
-                }}
-              >
-                <View style={[styles.quickMenuIcon, { backgroundColor: item.bg }]}>
-                  <Image source={item.icon} style={{ width: 50, height: 50 }} />
+            {/* Location Selection Card */}
+            <TouchableOpacity style={styles.locationCard} onPress={handlePickupPress} activeOpacity={0.7}>
+              {/* Pickup Row */}
+              <TouchableOpacity style={styles.locationRow} onPress={handlePickupPress} activeOpacity={0.7}>
+                <View style={styles.locationIconWrapper}>
+                  <View style={[styles.locationDot, { backgroundColor: "#6366F1" }]} />
                 </View>
-                <Text style={styles.quickMenuText}>{item.title}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </View>
-
-        {/* ===== BANNER PROMO ===== */}
-        <View style={{ marginTop: 8 }}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Promo Untukmu</Text>
-            <TouchableOpacity>
-              <Text style={styles.seeAll}>Lihat Semua →</Text>
-            </TouchableOpacity>
-          </View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingLeft: 20 }}>
-            <Image source={require("../../assets/images/banner1.jpeg")} style={styles.banner} />
-            <Image source={require("../../assets/images/banner2.jpeg")} style={styles.banner} />
-            {/* Placeholder Banner */}
-            <View style={[styles.banner, styles.placeholderBanner]}>
-              <Ionicons name="gift-outline" size={36} color="#6366F1" />
-              <Text style={styles.placeholderText}>Promo Spesial</Text>
-            </View>
-          </ScrollView>
-        </View>
-
-        {/* ===== DYNAMIC FEED ===== */}
-        <View style={[styles.section, { marginTop: 24 }]}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Aktivitas Terkini</Text>
-            <TouchableOpacity>
-              <Text style={styles.seeAll}>Selengkapnya →</Text>
-            </TouchableOpacity>
-          </View>
-
-          <FlatList
-            data={feedData}
-            keyExtractor={(item) => item.id}
-            scrollEnabled={false}
-            renderItem={({ item, index }) => (
-              <TouchableOpacity style={styles.feedCard} activeOpacity={0.85}>
-                <View style={styles.feedIconWrap}>
-                  <Ionicons name={item.icon} size={22} color="#6366F1" />
+                <View style={styles.locationContent}>
+                  <Text style={styles.locationLabel}>Pickup</Text>
+                  <Text style={styles.locationAddress} numberOfLines={1}>
+                    {pickupFromRedux ? getShortAddress(pickupFromRedux.address) : locationError ? "Lokasi tidak tersedia" : getShortAddress(displayAddress)}
+                  </Text>
                 </View>
-                <View style={styles.feedContent}>
-                  <Text style={styles.feedTitle}>{item.title}</Text>
-                  <Text style={styles.feedSubtitle}>{item.subtitle}</Text>
-                  <View style={[styles.feedTag, { backgroundColor: item.tagColor + "18" }]}>
-                    <Text style={[styles.feedTagText, { color: item.tagColor }]}>{item.tag}</Text>
+                <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+              </TouchableOpacity>
+
+              {/* Divider */}
+              <View style={styles.locationDivider} />
+
+              {/* Destination Row */}
+              <TouchableOpacity style={styles.locationRow} onPress={handleDestinationPress} activeOpacity={0.7}>
+                <View style={styles.locationIconWrapper}>
+                  <View style={[styles.locationDot, { backgroundColor: "#EF4444" }]} />
+                </View>
+                <View style={styles.locationContent}>
+                  <Text style={styles.locationLabel}>Tujuan</Text>
+                  <Text style={[styles.locationAddress, !destinationFromRedux && styles.locationPlaceholder]}>{destinationFromRedux ? getShortAddress(destinationFromRedux.address) : "Pilih tujuan"}</Text>
+                </View>
+                <Ionicons name="add-circle-outline" size={22} color="#6366F1" />
+              </TouchableOpacity>
+
+              {/* Route Info (shown when both locations selected) */}
+              {destinationFromRedux && routeDistance && (
+                <View style={styles.routeInfo}>
+                  <View style={styles.routeInfoItem}>
+                    <Ionicons name="location-outline" size={14} color="#6366F1" />
+                    <Text style={styles.routeInfoText}>{routeDistance}</Text>
+                  </View>
+                  <View style={styles.routeInfoDivider} />
+                  <View style={styles.routeInfoItem}>
+                    <Ionicons name="wallet-outline" size={14} color="#6366F1" />
+                    <Text style={styles.routeInfoText}>Mulai {estimatedPrice}</Text>
                   </View>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color="#CBD5E1" />
+              )}
+            </TouchableOpacity>
+          </Animated.View>
+
+          {/* ===== LOCATION CONFIRMATION BUTTON ===== */}
+          {destinationFromRedux && (
+            <Animated.View style={[styles.confirmButtonContainer, { opacity: fadeAnim }]}>
+              <TouchableOpacity style={styles.confirmButton} onPress={handleServiceSelection} activeOpacity={0.8}>
+                <Text style={styles.confirmButtonText}>Pilih Layanan</Text>
+                <Ionicons name="arrow-forward" size={20} color="white" />
               </TouchableOpacity>
-            )}
-          />
-        </View>
+            </Animated.View>
+          )}
 
-        {/* ===== BOTTOM CTA ===== */}
-        <View style={styles.ctaContainer}>
-          <TouchableOpacity style={styles.ctaButton} activeOpacity={0.85}>
-            <Ionicons name="storefront-outline" size={20} color="white" style={{ marginRight: 8 }} />
-            <Text style={styles.ctaText}>Jelajahi Semua Produk</Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
+          {/* ===== SALDO CARD ===== */}
+          <Animated.View style={[styles.saldoCard, { opacity: fadeAnim, transform: [{ scale: scaleAnim }] }]}>
+            {/* Decorative circles */}
+            <View style={styles.saldoCircle1} />
+            <View style={styles.saldoCircle2} />
 
-      {/* ===== SEARCH MODAL ===== */}
-      <Modal
-        visible={isSearchVisible}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={handleSearchClose}
-      >
-        <View style={styles.searchModalOverlay}>
-          <View style={styles.searchModalContent}>
-            {/* Search Header */}
-            <View style={styles.searchModalHeader}>
-              <View style={styles.searchModalBar}>
-                <Ionicons name="search-outline" size={20} color="#9CA3AF" />
-                <TextInput
-                  style={styles.searchModalInput}
-                  placeholder="Cari layanan atau produk..."
-                  placeholderTextColor="#9CA3AF"
-                  value={searchQuery}
-                  onChangeText={setSearchQuery}
-                  autoFocus
-                />
-                {searchQuery.length > 0 && (
-                  <TouchableOpacity onPress={() => setSearchQuery("")}>
-                    <Ionicons name="close-circle" size={20} color="#9CA3AF" />
-                  </TouchableOpacity>
-                )}
+            {/* Top Row */}
+            <View style={styles.saldoTopRow}>
+              <View style={styles.saldoBadge}>
+                <Ionicons name="wallet-outline" size={13} color="#C7D2FE" />
+                <Text style={styles.saldoBadgeText}>Paghanox Pay</Text>
               </View>
-              <TouchableOpacity style={styles.searchCancelBtn} onPress={handleSearchClose}>
-                <Text style={styles.searchCancelText}>Batal</Text>
+              <TouchableOpacity onPress={() => setSaldoVisible(!saldoVisible)} style={styles.eyeBtn}>
+                <Ionicons name={saldoVisible ? "eye-outline" : "eye-off-outline"} size={18} color="rgba(255,255,255,0.85)" />
               </TouchableOpacity>
             </View>
 
-            {/* Search Results */}
-            <ScrollView style={styles.searchResults} showsVerticalScrollIndicator={false}>
-              {isSearching ? (
-                <View style={styles.searchResultsContainer}>
-                  <Text style={styles.searchResultsTitle}>Hasil pencarian "{searchQuery}"</Text>
+            {/* Saldo Amount */}
+            <Text style={styles.saldoLabel}>Saldo Kamu</Text>
+            <Text style={styles.saldoAmount}>{saldoVisible ? formatRupiah(saldo) : "Rp ••••••••"}</Text>
 
-                  {/* Filtered Menus */}
-                  {filteredMenus.length > 0 && (
-                    <View style={styles.searchSection}>
-                      <Text style={styles.searchSectionTitle}>Layanan</Text>
-                      {filteredMenus.map((item, index) => (
-                        <TouchableOpacity
-                          key={`menu-${index}`}
-                          style={styles.searchResultItem}
-                          onPress={() => handleSearchItemPress(item.route)}
-                          activeOpacity={0.75}
-                        >
-                          <View style={[styles.searchResultIcon, { backgroundColor: item.bg }]}>
-                            <Image source={item.icon} style={{ width: 32, height: 32 }} />
-                          </View>
-                          <View style={styles.searchResultContent}>
-                            <Text style={styles.searchResultTitle}>{item.title}</Text>
-                            <Text style={styles.searchResultSubtitle}>Layanan {item.title}</Text>
-                          </View>
-                          <Ionicons name="chevron-forward" size={18} color="#CBD5E1" />
-                        </TouchableOpacity>
-                      ))}
-                    </View>
-                  )}
+            {/* Divider */}
+            <View style={styles.saldoLine} />
 
-                  {/* Filtered Products */}
-                  {filteredProducts.length > 0 && (
-                    <View style={styles.searchSection}>
-                      <Text style={styles.searchSectionTitle}>Produk</Text>
-                      {filteredProducts.map((product) => (
-                        <TouchableOpacity
-                          key={product.id}
-                          style={styles.searchProductItem}
-                          activeOpacity={0.75}
-                        >
-                          <View style={styles.searchProductImage}>
-                            <Ionicons name="cube-outline" size={24} color="#6366F1" />
-                          </View>
-                          <View style={styles.searchResultContent}>
-                            <Text style={styles.searchResultTitle}>{product.name}</Text>
-                            <Text style={styles.searchResultSubtitle}>{product.category}</Text>
-                          </View>
-                          <View style={styles.searchProductPrice}>
-                            <Text style={styles.searchProductPriceText}>Rp {product.price.toLocaleString("id-ID")}</Text>
-                          </View>
-                        </TouchableOpacity>
-                      ))}
-                    </View>
-                  )}
-
-                  {/* Empty State */}
-                  {filteredMenus.length === 0 && filteredProducts.length === 0 && (
-                    <View style={styles.searchEmptyContainer}>
-                      <Ionicons name="search-outline" size={50} color="#CBD5E1" />
-                      <Text style={styles.searchEmptyText}>Tidak ada hasil untuk "{searchQuery}"</Text>
-                      <Text style={styles.searchEmptySubtext}>Coba kata kunci lain</Text>
-                    </View>
-                  )}
+            {/* Bottom Row: Stats + Actions */}
+            <View style={styles.saldoBottomRow}>
+              <View style={styles.saldoStats}>
+                <View style={styles.saldoStatItem}>
+                  <Text style={styles.saldoStatValue}>24</Text>
+                  <Text style={styles.saldoStatLabel}>Transaksi</Text>
                 </View>
-              ) : (
-                <View style={styles.searchSuggestionsContainer}>
-                  <Text style={styles.searchSuggestionsTitle}>Layanan Tersedia</Text>
-                  {quickMenus.map((item, index) => (
-                    <TouchableOpacity
-                      key={index}
-                      style={styles.searchResultItem}
-                      onPress={() => handleSearchItemPress(item.route)}
-                      activeOpacity={0.75}
-                    >
-                      <View style={[styles.searchResultIcon, { backgroundColor: item.bg }]}>
-                        <Image source={item.icon} style={{ width: 32, height: 32 }} />
-                      </View>
-                      <View style={styles.searchResultContent}>
-                        <Text style={styles.searchResultTitle}>{item.title}</Text>
-                        <Text style={styles.searchResultSubtitle}>Layanan {item.title}</Text>
-                      </View>
-                      <Ionicons name="chevron-forward" size={18} color="#CBD5E1" />
-                    </TouchableOpacity>
-                  ))}
+                <View style={styles.saldoStatDivider} />
+                <View style={styles.saldoStatItem}>
+                  <Text style={styles.saldoStatValue}>4.9 ⭐</Text>
+                  <Text style={styles.saldoStatLabel}>Rating</Text>
                 </View>
-              )}
+              </View>
+
+              <View style={styles.saldoActions}>
+                <TouchableOpacity style={styles.saldoActionBtn}>
+                  <Ionicons name="add-circle-outline" size={16} color="#6366F1" />
+                  <Text style={styles.saldoActionText}>Top Up</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={[styles.saldoActionBtn, { marginLeft: 8 }]}>
+                  <Ionicons name="arrow-up-circle-outline" size={16} color="#6366F1" />
+                  <Text style={styles.saldoActionText}>Tarik</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </Animated.View>
+
+          {/* ===== QUICK MENU ===== */}
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Menu Utama</Text>
+            <View style={styles.quickMenuGrid}>
+              {quickMenus.map((item, index) => (
+                <TouchableOpacity
+                  key={index}
+                  style={styles.quickMenuItem}
+                  activeOpacity={0.75}
+                  onPress={() => {
+                    if (item.title === "Foodper") {
+                      router.push("/foodper");
+                    } else if (item.title === "Gojper") {
+                      router.push("/gojper");
+                    } else if (item.title === "Goobar") {
+                      router.push("/goobar");
+                    }
+                  }}
+                >
+                  <View style={[styles.quickMenuIcon, { backgroundColor: item.bg }]}>
+                    <Image source={item.icon} style={{ width: 50, height: 50 }} />
+                  </View>
+                  <Text style={styles.quickMenuText}>{item.title}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+
+          {/* ===== BANNER PROMO ===== */}
+          <View style={{ marginTop: 8 }}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>Promo Untukmu</Text>
+              <TouchableOpacity>
+                <Text style={styles.seeAll}>Lihat Semua →</Text>
+              </TouchableOpacity>
+            </View>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingLeft: 20 }}>
+              <Image source={require("../../assets/images/banner1.jpeg")} style={styles.banner} />
+              <Image source={require("../../assets/images/banner2.jpeg")} style={styles.banner} />
+              {/* Placeholder Banner */}
+              <View style={[styles.banner, styles.placeholderBanner]}>
+                <Ionicons name="gift-outline" size={36} color="#6366F1" />
+                <Text style={styles.placeholderText}>Promo Spesial</Text>
+              </View>
             </ScrollView>
           </View>
-        </View>
-      </Modal>
-    </SafeAreaView>
+
+          {/* ===== DYNAMIC FEED ===== */}
+          <View style={[styles.section, { marginTop: 24 }]}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>Aktivitas Terkini</Text>
+              <TouchableOpacity>
+                <Text style={styles.seeAll}>Selengkapnya →</Text>
+              </TouchableOpacity>
+            </View>
+
+            <FlatList
+              data={feedData}
+              keyExtractor={(item) => item.id}
+              scrollEnabled={false}
+              renderItem={({ item, index }) => (
+                <TouchableOpacity style={styles.feedCard} activeOpacity={0.85}>
+                  <View style={styles.feedIconWrap}>
+                    <Ionicons name={item.icon} size={22} color="#6366F1" />
+                  </View>
+                  <View style={styles.feedContent}>
+                    <Text style={styles.feedTitle}>{item.title}</Text>
+                    <Text style={styles.feedSubtitle}>{item.subtitle}</Text>
+                    <View style={[styles.feedTag, { backgroundColor: item.tagColor + "18" }]}>
+                      <Text style={[styles.feedTagText, { color: item.tagColor }]}>{item.tag}</Text>
+                    </View>
+                  </View>
+                  <Ionicons name="chevron-forward" size={18} color="#CBD5E1" />
+                </TouchableOpacity>
+              )}
+            />
+          </View>
+
+          {/* ===== BOTTOM CTA ===== */}
+          <View style={styles.ctaContainer}>
+            <TouchableOpacity style={styles.ctaButton} activeOpacity={0.85}>
+              <Ionicons name="storefront-outline" size={20} color="white" style={{ marginRight: 8 }} />
+              <Text style={styles.ctaText}>Jelajahi Semua Produk</Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+
+        {/* ===== SEARCH MODAL ===== */}
+        <Modal visible={isSearchVisible} animationType="slide" transparent={true} onRequestClose={handleSearchClose}>
+          <View style={styles.searchModalOverlay}>
+            <View style={styles.searchModalContent}>
+              {/* Search Header */}
+              <View style={styles.searchModalHeader}>
+                <View style={styles.searchModalBar}>
+                  <Ionicons name="search-outline" size={20} color="#9CA3AF" />
+                  <TextInput style={styles.searchModalInput} placeholder="Cari layanan atau produk..." placeholderTextColor="#9CA3AF" value={searchQuery} onChangeText={setSearchQuery} autoFocus />
+                  {searchQuery.length > 0 && (
+                    <TouchableOpacity onPress={() => setSearchQuery("")}>
+                      <Ionicons name="close-circle" size={20} color="#9CA3AF" />
+                    </TouchableOpacity>
+                  )}
+                </View>
+                <TouchableOpacity style={styles.searchCancelBtn} onPress={handleSearchClose}>
+                  <Text style={styles.searchCancelText}>Batal</Text>
+                </TouchableOpacity>
+              </View>
+
+              {/* Search Results */}
+              <ScrollView style={styles.searchResults} showsVerticalScrollIndicator={false}>
+                {isSearching ? (
+                  <View style={styles.searchResultsContainer}>
+                    <Text style={styles.searchResultsTitle}>Hasil pencarian "{searchQuery}"</Text>
+
+                    {/* Filtered Menus */}
+                    {filteredMenus.length > 0 && (
+                      <View style={styles.searchSection}>
+                        <Text style={styles.searchSectionTitle}>Layanan</Text>
+                        {filteredMenus.map((item, index) => (
+                          <TouchableOpacity key={`menu-${index}`} style={styles.searchResultItem} onPress={() => handleSearchItemPress(item.route)} activeOpacity={0.75}>
+                            <View style={[styles.searchResultIcon, { backgroundColor: item.bg }]}>
+                              <Image source={item.icon} style={{ width: 32, height: 32 }} />
+                            </View>
+                            <View style={styles.searchResultContent}>
+                              <Text style={styles.searchResultTitle}>{item.title}</Text>
+                              <Text style={styles.searchResultSubtitle}>Layanan {item.title}</Text>
+                            </View>
+                            <Ionicons name="chevron-forward" size={18} color="#CBD5E1" />
+                          </TouchableOpacity>
+                        ))}
+                      </View>
+                    )}
+
+                    {/* Filtered Products */}
+                    {filteredProducts.length > 0 && (
+                      <View style={styles.searchSection}>
+                        <Text style={styles.searchSectionTitle}>Produk</Text>
+                        {filteredProducts.map((product) => (
+                          <TouchableOpacity key={product.id} style={styles.searchProductItem} activeOpacity={0.75}>
+                            <View style={styles.searchProductImage}>
+                              <Ionicons name="cube-outline" size={24} color="#6366F1" />
+                            </View>
+                            <View style={styles.searchResultContent}>
+                              <Text style={styles.searchResultTitle}>{product.name}</Text>
+                              <Text style={styles.searchResultSubtitle}>{product.category}</Text>
+                            </View>
+                            <View style={styles.searchProductPrice}>
+                              <Text style={styles.searchProductPriceText}>Rp {product.price.toLocaleString("id-ID")}</Text>
+                            </View>
+                          </TouchableOpacity>
+                        ))}
+                      </View>
+                    )}
+
+                    {/* Empty State */}
+                    {filteredMenus.length === 0 && filteredProducts.length === 0 && (
+                      <View style={styles.searchEmptyContainer}>
+                        <Ionicons name="search-outline" size={50} color="#CBD5E1" />
+                        <Text style={styles.searchEmptyText}>Tidak ada hasil untuk "{searchQuery}"</Text>
+                        <Text style={styles.searchEmptySubtext}>Coba kata kunci lain</Text>
+                      </View>
+                    )}
+                  </View>
+                ) : (
+                  <View style={styles.searchSuggestionsContainer}>
+                    <Text style={styles.searchSuggestionsTitle}>Layanan Tersedia</Text>
+                    {quickMenus.map((item, index) => (
+                      <TouchableOpacity key={index} style={styles.searchResultItem} onPress={() => handleSearchItemPress(item.route)} activeOpacity={0.75}>
+                        <View style={[styles.searchResultIcon, { backgroundColor: item.bg }]}>
+                          <Image source={item.icon} style={{ width: 32, height: 32 }} />
+                        </View>
+                        <View style={styles.searchResultContent}>
+                          <Text style={styles.searchResultTitle}>{item.title}</Text>
+                          <Text style={styles.searchResultSubtitle}>Layanan {item.title}</Text>
+                        </View>
+                        <Ionicons name="chevron-forward" size={18} color="#CBD5E1" />
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                )}
+              </ScrollView>
+            </View>
+          </View>
+        </Modal>
+      </SafeAreaView>
+    </View>
   );
 }
 

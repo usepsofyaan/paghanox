@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Alert, FlatList, StatusBar, StyleSheet, View } from "react-native";
+import { Alert, FlatList, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { CartEmptyState } from "@/components/cart/cart-empty-state";
@@ -85,7 +85,6 @@ export default function CartScreen() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: isDark ? "#0f1117" : "#ffffff" }]} edges={["top"]}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F0FAF4" />
 
       {/* Header */}
       <View style={styles.header}>

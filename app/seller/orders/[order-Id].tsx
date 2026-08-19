@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React from "react";
 import { Alert, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { ConfirmOrderModal } from "../../../components/orders/ConfirmOrderModal";
 import { OrderStatusBadge } from "../../../components/orders/OrderStatusBadge";
 import { RejectOrderModal } from "../../../components/orders/RejectOrderModal";
@@ -20,8 +21,12 @@ export default function OrderDetailScreen() {
 
   if (!order) {
     return (
-      <View style={styles.notFound}>
-        <Text style={styles.notFoundText}>Pesanan tidak ditemukan</Text>
+      <View style={{ flex: 1 }}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }}>
+          <View style={styles.notFound}>
+            <Text style={styles.notFoundText}>Pesanan tidak ditemukan</Text>
+          </View>
+        </SafeAreaView>
       </View>
     );
   }
@@ -49,7 +54,8 @@ export default function OrderDetailScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={{ flex: 1 }}>
+      <SafeAreaView style={styles.container} edges={["top"]}>
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
@@ -156,6 +162,7 @@ export default function OrderDetailScreen() {
         onReject={handleReject}
         onCancel={closeModal}
       />
+    </SafeAreaView>
     </View>
   );
 }

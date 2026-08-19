@@ -1,5 +1,6 @@
 import { useRouter } from "expo-router";
 import { ActivityIndicator, Alert, FlatList, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import SellerProductCard from "../../components/SellerProductCard";
 import useSellerProducts from "../../hooks/use-seller-products";
 
@@ -20,14 +21,19 @@ export default function SellerProductsScreen() {
 
   if (loading) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color="#2563eb" />
+      <View style={{ flex: 1 }}>
+        <SafeAreaView style={{ flex: 1 }}>
+          <View style={styles.center}>
+            <ActivityIndicator size="large" color="#2563eb" />
+          </View>
+        </SafeAreaView>
       </View>
     );
   }
 
   return (
-    <View style={styles.container}>
+    <View style={{ flex: 1 }}>
+      <SafeAreaView style={styles.container} edges={["top"]}>
       <Text style={styles.title}>Produk Saya</Text>
 
       <FlatList
@@ -40,6 +46,7 @@ export default function SellerProductsScreen() {
           </View>
         }
       />
+    </SafeAreaView>
     </View>
   );
 }

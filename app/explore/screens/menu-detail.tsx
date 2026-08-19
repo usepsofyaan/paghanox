@@ -79,7 +79,8 @@ export default function MenuDetailScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
+    <View style={{ flex: 1 }}>
+      <SafeAreaView style={styles.container} edges={["top"]}>
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
@@ -185,6 +186,7 @@ export default function MenuDetailScreen() {
         </TouchableOpacity>
       </View>
     </SafeAreaView>
+    </View>
   );
 }
 

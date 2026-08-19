@@ -43,7 +43,8 @@ export default function ProfileScreen() {
   };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <View style={{ flex: 1 }}>
+      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       {/* Header Banner */}
       <View style={styles.headerBanner}>
         <Text style={styles.pageTitle}>Profil Saya</Text>
@@ -127,6 +128,7 @@ export default function ProfileScreen() {
         )}
       </View>
     </ScrollView>
+    </View>
   );
 }
 

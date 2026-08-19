@@ -1,7 +1,8 @@
 import { useRouter } from "expo-router";
 import { getDatabase, push, ref, update } from "firebase/database";
 import { useState } from "react";
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity } from "react-native";
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { auth } from "../../lib/firebase";
 
 export default function AddProductsScreen() {
@@ -72,7 +73,9 @@ export default function AddProductsScreen() {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <View style={{ flex: 1 }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }} edges={["top"]}>
+        <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.title}>Tambah Produk</Text>
 
       <Text style={styles.label}>Nama Produk</Text>
@@ -94,6 +97,8 @@ export default function AddProductsScreen() {
         {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Simpan Produk</Text>}
       </TouchableOpacity>
     </ScrollView>
+    </SafeAreaView>
+    </View>
   );
 }
 

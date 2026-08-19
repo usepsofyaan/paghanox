@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import React from "react";
 import { FlatList, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { OrderCard } from "../../../components/orders/OrderCard";
 import { FILTER_TABS } from "../../../constants/orderConstants";
 import { useOrders } from "../../../hooks/useOrders";
@@ -15,7 +16,8 @@ export default function SellerOrdersScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={{ flex: 1 }}>
+      <SafeAreaView style={styles.container} edges={["top"]}>
       {/* Header */}
       <View style={styles.header}>
         <View>
@@ -59,6 +61,7 @@ export default function SellerOrdersScreen() {
           </View>
         }
       />
+    </SafeAreaView>
     </View>
   );
 }

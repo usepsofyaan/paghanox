@@ -26,7 +26,8 @@ export default function ExploreScreen() {
   const isSearching = searchQuery.length > 0;
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={{ flex: 1 }}>
+      <SafeAreaView style={styles.container} edges={["top"]}>
       <ExploreHeader
         onCategoryChange={setActiveCategory}
         searchQuery={searchQuery}
@@ -85,6 +86,7 @@ export default function ExploreScreen() {
 
       {!isSearching && <FloatingButton />}
     </SafeAreaView>
+    </View>
   );
 }
 

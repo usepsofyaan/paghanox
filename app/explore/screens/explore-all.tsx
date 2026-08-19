@@ -16,22 +16,25 @@ export default function ExploreAllScreen() {
 
   if (error) {
     return (
-      <SafeAreaView style={styles.container}>
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()}>
-            <Text style={styles.backBtn}>← Kembali</Text>
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Lihat Semua Produk</Text>
-        </View>
-        <View style={styles.center}>
-          <Text style={styles.errorText}>Error: {error}</Text>
-        </View>
-      </SafeAreaView>
+      <View style={{ flex: 1 }}>
+        <SafeAreaView style={styles.container}>
+          <View style={styles.header}>
+            <TouchableOpacity onPress={() => router.back()}>
+              <Text style={styles.backBtn}>← Kembali</Text>
+            </TouchableOpacity>
+            <Text style={styles.headerTitle}>Lihat Semua Produk</Text>
+          </View>
+          <View style={styles.center}>
+            <Text style={styles.errorText}>Error: {error}</Text>
+          </View>
+        </SafeAreaView>
+      </View>
     );
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={{ flex: 1 }}>
+      <SafeAreaView style={styles.container} edges={["top"]}>
       {/* Header dengan tombol kembali */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()}>
@@ -68,6 +71,7 @@ export default function ExploreAllScreen() {
         </ScrollView>
       )}
     </SafeAreaView>
+    </View>
   );
 }
 

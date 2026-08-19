@@ -2,7 +2,7 @@ import { Href, useRouter } from "expo-router";
 import { signOut } from "firebase/auth";
 import { get, ref } from "firebase/database";
 import { useEffect } from "react";
-import { ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { Colors, Shadow } from "../../constants/theme";
 import { auth, db } from "../../lib/firebase";
@@ -49,7 +49,6 @@ export default function SellerDashboard() {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" />
 
       {/* HEADER */}
       <View style={styles.header}>
