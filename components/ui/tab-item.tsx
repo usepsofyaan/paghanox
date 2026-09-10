@@ -109,7 +109,8 @@ const styles = StyleSheet.create({
     paddingBottom: 4, // ← tambahkan ini
     minHeight: 64, // ← pastikan ada ruang cukup
     overflow: "visible",
-    width: "100%",
+    // width: "100%",
+    minWidth: 80,
   },
 
   activePill: {
@@ -144,7 +145,7 @@ const styles = StyleSheet.create({
   },
 
   label: {
-    fontSize: 9,
+    fontSize: 12,
     fontWeight: "500",
     letterSpacing: 0,
     marginTop: 3, // ← sedikit jarak dari icon

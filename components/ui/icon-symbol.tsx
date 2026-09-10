@@ -20,6 +20,11 @@ const MAPPING = {
   "chevron.left.forwardslash.chevron.right": "code",
   "chevron.right": "chevron-right",
   magnifyingglass: "search",
+  // Driver tabs icons
+  "list.bullet.rectangle": "format-list-bulleted",
+  "chart.bar.fill": "bar-chart",
+  "map": "map",
+  "person.circle": "account-circle",
 } as IconMapping;
 
 /**

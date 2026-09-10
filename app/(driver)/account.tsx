@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 import { StyleSheet, Text, TouchableOpacity, View, Switch, Alert } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppSelector } from "@/hooks/redux";
+import { useTheme } from "@/context/ThemeContext";
 
 const MenuItems = [
   { id: 1, icon: "👤", label: "Edit Profil", arrow: ">" },
@@ -16,6 +17,7 @@ export default function AccountScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { user } = useAppSelector((state) => state.auth);
+  const { theme, isDark, toggleTheme } = useTheme();
 
   const [isOnline, setIsOnline] = useState(false);
 
@@ -29,7 +31,6 @@ export default function AccountScreen() {
           text: "Keluar",
           style: "destructive",
           onPress: () => {
-            // TODO: Implement logout logic
             router.replace("/signin");
           }
         },
@@ -38,89 +39,111 @@ export default function AccountScreen() {
   };
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top }]}>
+    <View style={[styles.root, { paddingTop: insets.top, backgroundColor: theme.background }]}>
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Akun</Text>
+        <Text style={[styles.headerTitle, { color: theme.text }]}>Akun</Text>
       </View>
 
       {/* Content */}
       <View style={styles.content}>
         {/* Profile Card */}
-        <View style={styles.profileCard}>
+        <View style={[styles.profileCard, { backgroundColor: theme.backgroundSecondary }]}>
           {/* Avatar */}
           <View style={styles.avatarContainer}>
-            <View style={styles.avatar}>
+            <View style={[styles.avatar, { backgroundColor: theme.tint }]}>
               <Text style={styles.avatarText}>
                 {user?.namaLengkap?.charAt(0)?.toUpperCase() || "D"}
               </Text>
             </View>
-            <View style={styles.statusBadge}>
-              <View style={[styles.statusDot, { backgroundColor: isOnline ? "#22C55E" : "#64748B" }]} />
+            <View style={[styles.statusBadge, { backgroundColor: theme.backgroundSecondary, borderColor: theme.backgroundSecondary }]}>
+              <View style={[styles.statusDot, { backgroundColor: isOnline ? "#22C55E" : theme.textMuted }]} />
             </View>
           </View>
 
-          {/* Name & Rating */}
-          <Text style={styles.name}>{user?.namaLengkap || "Driver Paghanox"}</Text>
-          <Text style={styles.email}>{user?.email || "driver@paghanox.com"}</Text>
+          {/* Name & Email */}
+          <Text style={[styles.name, { color: theme.text }]}>{user?.namaLengkap || "Driver Paghanox"}</Text>
+          <Text style={[styles.email, { color: theme.textSecondary }]}>{user?.email || "driver@paghanox.com"}</Text>
 
           {/* Rating */}
-          <View style={styles.ratingContainer}>
+          <View style={[styles.ratingContainer, { backgroundColor: theme.border }]}>
             <Text style={styles.ratingIcon}>⭐</Text>
-            <Text style={styles.ratingText}>4.8</Text>
-            <Text style={styles.ratingCount}>(324 perjalanan)</Text>
+            <Text style={[styles.ratingText, { color: theme.text }]}>4.8</Text>
+            <Text style={[styles.ratingCount, { color: theme.textSecondary }]}>(324 perjalanan)</Text>
           </View>
         </View>
 
+        {/* Theme Toggle Card */}
+        <View style={[styles.themeCard, { backgroundColor: theme.backgroundSecondary }]}>
+          <View style={styles.themeLeft}>
+            <Text style={styles.themeIcon}>{isDark ? "🌙" : "☀️"}</Text>
+            <View>
+              <Text style={[styles.themeTitle, { color: theme.text }]}>Tema Aplikasi</Text>
+              <Text style={[styles.themeSubtitle, { color: theme.textSecondary }]}>
+                {isDark ? "Dark Mode" : "Light Mode"}
+              </Text>
+            </View>
+          </View>
+          <Switch
+            value={isDark}
+            onValueChange={toggleTheme}
+            trackColor={{ false: theme.border, true: theme.tint }}
+            thumbColor="#fff"
+          />
+        </View>
+
         {/* Online Toggle */}
-        <View style={styles.onlineCard}>
+        <View style={[styles.onlineCard, { backgroundColor: theme.backgroundSecondary }]}>
           <View style={styles.onlineInfo}>
-            <Text style={styles.onlineTitle}>Status Online</Text>
-            <Text style={styles.onlineSubtitle}>
+            <Text style={[styles.onlineTitle, { color: theme.text }]}>Status Online</Text>
+            <Text style={[styles.onlineSubtitle, { color: theme.textSecondary }]}>
               {isOnline ? "Anda menerima pesanan" : "Anda tidak menerima pesanan"}
             </Text>
           </View>
           <Switch
             value={isOnline}
             onValueChange={setIsOnline}
-            trackColor={{ false: "#334155", true: "#6366F1" }}
-            thumbColor={isOnline ? "#fff" : "#94A3B8"}
+            trackColor={{ false: theme.border, true: theme.tint }}
+            thumbColor="#fff"
           />
         </View>
 
         {/* Stats Row */}
-        <View style={styles.statsRow}>
+        <View style={[styles.statsRow, { backgroundColor: theme.backgroundSecondary }]}>
           <View style={styles.statItem}>
-            <Text style={styles.statValue}>156</Text>
-            <Text style={styles.statLabel}>Total Order</Text>
+            <Text style={[styles.statValue, { color: theme.tint }]}>156</Text>
+            <Text style={[styles.statLabel, { color: theme.textSecondary }]}>Total Order</Text>
           </View>
-          <View style={styles.statDivider} />
+          <View style={[styles.statDivider, { backgroundColor: theme.border }]} />
           <View style={styles.statItem}>
-            <Text style={styles.statValue}>Rp 12.5Jt</Text>
-            <Text style={styles.statLabel}>Total Earning</Text>
+            <Text style={[styles.statValue, { color: theme.tint }]}>Rp 12.5Jt</Text>
+            <Text style={[styles.statLabel, { color: theme.textSecondary }]}>Total Earning</Text>
           </View>
         </View>
 
         {/* Menu List */}
-        <View style={styles.menuContainer}>
-          {MenuItems.map((item) => (
+        <View style={[styles.menuContainer, { backgroundColor: theme.backgroundSecondary }]}>
+          {MenuItems.map((item, index) => (
             <TouchableOpacity
               key={item.id}
-              style={styles.menuItem}
+              style={[
+                styles.menuItem,
+                index < MenuItems.length - 1 && { borderBottomWidth: 1, borderBottomColor: theme.border }
+              ]}
               activeOpacity={0.7}
             >
               <View style={styles.menuLeft}>
                 <Text style={styles.menuIcon}>{item.icon}</Text>
-                <Text style={styles.menuLabel}>{item.label}</Text>
+                <Text style={[styles.menuLabel, { color: theme.text }]}>{item.label}</Text>
               </View>
-              <Text style={styles.menuArrow}>{item.arrow}</Text>
+              <Text style={[styles.menuArrow, { color: theme.textMuted }]}>{item.arrow}</Text>
             </TouchableOpacity>
           ))}
         </View>
 
         {/* Logout Button */}
         <TouchableOpacity
-          style={styles.logoutButton}
+          style={[styles.logoutButton, { backgroundColor: theme.backgroundSecondary, borderColor: "#EF4444" }]}
           onPress={handleLogout}
           activeOpacity={0.8}
         >
@@ -135,7 +158,6 @@ export default function AccountScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: "#0D0F14",
   },
   header: {
     paddingHorizontal: 20,
@@ -144,7 +166,6 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 28,
     fontWeight: "800",
-    color: "#F8FAFC",
   },
   content: {
     flex: 1,
@@ -153,7 +174,6 @@ const styles = StyleSheet.create({
 
   // Profile Card
   profileCard: {
-    backgroundColor: "#1E293B",
     borderRadius: 20,
     padding: 24,
     alignItems: "center",
@@ -167,7 +187,6 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: "#6366F1",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -183,11 +202,9 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: "#1E293B",
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 2,
-    borderColor: "#1E293B",
   },
   statusDot: {
     width: 14,
@@ -197,18 +214,15 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 20,
     fontWeight: "700",
-    color: "#F8FAFC",
     marginBottom: 4,
   },
   email: {
     fontSize: 13,
-    color: "#94A3B8",
     marginBottom: 12,
   },
   ratingContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#334155",
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 20,
@@ -220,17 +234,40 @@ const styles = StyleSheet.create({
   ratingText: {
     fontSize: 14,
     fontWeight: "700",
-    color: "#F8FAFC",
   },
   ratingCount: {
     fontSize: 12,
-    color: "#94A3B8",
     marginLeft: 4,
+  },
+
+  // Theme Toggle Card
+  themeCard: {
+    borderRadius: 16,
+    padding: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 12,
+  },
+  themeLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  themeIcon: {
+    fontSize: 24,
+    marginRight: 12,
+  },
+  themeTitle: {
+    fontSize: 16,
+    fontWeight: "600",
+    marginBottom: 2,
+  },
+  themeSubtitle: {
+    fontSize: 12,
   },
 
   // Online Toggle Card
   onlineCard: {
-    backgroundColor: "#1E293B",
     borderRadius: 16,
     padding: 16,
     flexDirection: "row",
@@ -244,17 +281,14 @@ const styles = StyleSheet.create({
   onlineTitle: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#F8FAFC",
     marginBottom: 2,
   },
   onlineSubtitle: {
     fontSize: 12,
-    color: "#94A3B8",
   },
 
   // Stats Row
   statsRow: {
-    backgroundColor: "#1E293B",
     borderRadius: 16,
     padding: 16,
     flexDirection: "row",
@@ -266,23 +300,19 @@ const styles = StyleSheet.create({
   },
   statDivider: {
     width: 1,
-    backgroundColor: "#334155",
     marginHorizontal: 16,
   },
   statValue: {
     fontSize: 18,
     fontWeight: "700",
-    color: "#6366F1",
     marginBottom: 4,
   },
   statLabel: {
     fontSize: 12,
-    color: "#94A3B8",
   },
 
   // Menu List
   menuContainer: {
-    backgroundColor: "#1E293B",
     borderRadius: 16,
     overflow: "hidden",
     marginBottom: 20,
@@ -293,8 +323,6 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingVertical: 16,
     paddingHorizontal: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: "#334155",
   },
   menuLeft: {
     flexDirection: "row",
@@ -306,11 +334,9 @@ const styles = StyleSheet.create({
   },
   menuLabel: {
     fontSize: 15,
-    color: "#F8FAFC",
   },
   menuArrow: {
     fontSize: 16,
-    color: "#64748B",
   },
 
   // Logout Button
@@ -318,11 +344,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#1E293B",
     borderRadius: 12,
     paddingVertical: 14,
     borderWidth: 1,
-    borderColor: "#EF4444",
   },
   logoutIcon: {
     fontSize: 16,

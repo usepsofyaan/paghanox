@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View, ScrollView, RefreshControl } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useTheme } from "@/context/ThemeContext";
 
 interface Transaction {
   id: string;
@@ -42,22 +43,22 @@ const weeklyData = [
 
 export default function EarningsScreen() {
   const insets = useSafeAreaInsets();
+  const { theme } = useTheme();
   const [refreshing, setRefreshing] = useState(false);
 
   const onRefresh = () => {
     setRefreshing(true);
-    // TODO: Fetch earnings from Firebase
     setTimeout(() => setRefreshing(false), 1000);
   };
 
   const maxAmount = Math.max(...weeklyData.map(d => parseInt(d.amount.replace(/[^0-9]/g, ""))));
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top }]}>
+    <View style={[styles.root, { paddingTop: insets.top, backgroundColor: theme.background }]}>
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Penghasilan</Text>
-        <TouchableOpacity style={styles.withdrawButton} activeOpacity={0.8}>
+        <Text style={[styles.headerTitle, { color: theme.text }]}>Penghasilan</Text>
+        <TouchableOpacity style={[styles.withdrawButton, { backgroundColor: theme.tint }]} activeOpacity={0.8}>
           <Text style={styles.withdrawButtonText}>Tarik Dana</Text>
         </TouchableOpacity>
       </View>
@@ -70,13 +71,13 @@ export default function EarningsScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor="#6366F1"
-            colors={["#6366F1"]}
+            tintColor={theme.tint}
+            colors={[theme.tint]}
           />
         }
       >
         {/* Balance Card */}
-        <View style={styles.balanceCard}>
+        <View style={[styles.balanceCard, { backgroundColor: theme.tint }]}>
           <Text style={styles.balanceLabel}>Total Penghasilan</Text>
           <Text style={styles.balanceValue}>{summaryData.thisMonth}</Text>
           <Text style={styles.balanceSubtext}>Bulan ini</Text>
@@ -84,21 +85,21 @@ export default function EarningsScreen() {
 
         {/* Summary Stats */}
         <View style={styles.statsContainer}>
-          <View style={styles.statCard}>
+          <View style={[styles.statCard, { backgroundColor: theme.backgroundSecondary }]}>
             <Text style={styles.statIcon}>📅</Text>
-            <Text style={styles.statLabel}>Hari Ini</Text>
-            <Text style={styles.statValue}>{summaryData.today}</Text>
+            <Text style={[styles.statLabel, { color: theme.textSecondary }]}>Hari Ini</Text>
+            <Text style={[styles.statValue, { color: theme.text }]}>{summaryData.today}</Text>
           </View>
-          <View style={styles.statCard}>
+          <View style={[styles.statCard, { backgroundColor: theme.backgroundSecondary }]}>
             <Text style={styles.statIcon}>📆</Text>
-            <Text style={styles.statLabel}>Minggu Ini</Text>
-            <Text style={styles.statValue}>{summaryData.thisWeek}</Text>
+            <Text style={[styles.statLabel, { color: theme.textSecondary }]}>Minggu Ini</Text>
+            <Text style={[styles.statValue, { color: theme.text }]}>{summaryData.thisWeek}</Text>
           </View>
         </View>
 
         {/* Weekly Chart */}
-        <View style={styles.chartCard}>
-          <Text style={styles.chartTitle}>Ringkasan Mingguan</Text>
+        <View style={[styles.chartCard, { backgroundColor: theme.backgroundSecondary }]}>
+          <Text style={[styles.chartTitle, { color: theme.text }]}>Ringkasan Mingguan</Text>
           <View style={styles.chartContainer}>
             {weeklyData.map((day, index) => {
               const heightPercent = (parseInt(day.amount.replace(/[^0-9]/g, "")) / maxAmount) * 100;
@@ -110,12 +111,12 @@ export default function EarningsScreen() {
                         styles.bar,
                         {
                           height: `${Math.max(heightPercent, 5)}%`,
-                          backgroundColor: index === 4 ? "#6366F1" : "#334155",
+                          backgroundColor: index === 4 ? theme.tint : theme.border,
                         },
                       ]}
                     />
                   </View>
-                  <Text style={styles.barLabel}>{day.day}</Text>
+                  <Text style={[styles.barLabel, { color: theme.textMuted }]}>{day.day}</Text>
                 </View>
               );
             })}
@@ -123,29 +124,29 @@ export default function EarningsScreen() {
         </View>
 
         {/* All Time Stats */}
-        <View style={styles.allTimeCard}>
+        <View style={[styles.allTimeCard, { backgroundColor: theme.backgroundSecondary }]}>
           <View style={styles.allTimeLeft}>
             <Text style={styles.allTimeIcon}>💰</Text>
             <View>
-              <Text style={styles.allTimeLabel}>Semua Waktu</Text>
-              <Text style={styles.allTimeValue}>{summaryData.allTime}</Text>
+              <Text style={[styles.allTimeLabel, { color: theme.textSecondary }]}>Semua Waktu</Text>
+              <Text style={[styles.allTimeValue, { color: theme.text }]}>{summaryData.allTime}</Text>
             </View>
           </View>
-          <View style={styles.allTimeDivider} />
+          <View style={[styles.allTimeDivider, { backgroundColor: theme.border }]} />
           <View style={styles.allTimeRight}>
             <Text style={styles.allTimeIcon}>📊</Text>
             <View>
-              <Text style={styles.allTimeLabel}>Total Order</Text>
-              <Text style={styles.allTimeValue}>156</Text>
+              <Text style={[styles.allTimeLabel, { color: theme.textSecondary }]}>Total Order</Text>
+              <Text style={[styles.allTimeValue, { color: theme.text }]}>156</Text>
             </View>
           </View>
         </View>
 
         {/* Transaction List */}
         <View style={styles.transactionSection}>
-          <Text style={styles.sectionTitle}>Riwayat Transaksi</Text>
+          <Text style={[styles.sectionTitle, { color: theme.text }]}>Riwayat Transaksi</Text>
           {mockTransactions.map((tx) => (
-            <View key={tx.id} style={styles.transactionItem}>
+            <View key={tx.id} style={[styles.transactionItem, { backgroundColor: theme.backgroundSecondary }]}>
               <View style={styles.txLeft}>
                 <View
                   style={[
@@ -158,8 +159,8 @@ export default function EarningsScreen() {
                   </Text>
                 </View>
                 <View style={styles.txInfo}>
-                  <Text style={styles.txDescription}>{tx.description}</Text>
-                  <Text style={styles.txDate}>{tx.date}</Text>
+                  <Text style={[styles.txDescription, { color: theme.text }]}>{tx.description}</Text>
+                  <Text style={[styles.txDate, { color: theme.textMuted }]}>{tx.date}</Text>
                 </View>
               </View>
               <Text
@@ -181,7 +182,6 @@ export default function EarningsScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: "#0D0F14",
   },
   header: {
     flexDirection: "row",
@@ -193,10 +193,8 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 28,
     fontWeight: "800",
-    color: "#F8FAFC",
   },
   withdrawButton: {
-    backgroundColor: "#6366F1",
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 10,
@@ -217,7 +215,6 @@ const styles = StyleSheet.create({
 
   // Balance Card
   balanceCard: {
-    backgroundColor: "#6366F1",
     borderRadius: 20,
     padding: 24,
     alignItems: "center",
@@ -247,7 +244,6 @@ const styles = StyleSheet.create({
   },
   statCard: {
     flex: 1,
-    backgroundColor: "#1E293B",
     borderRadius: 16,
     padding: 16,
     alignItems: "center",
@@ -258,18 +254,15 @@ const styles = StyleSheet.create({
   },
   statLabel: {
     fontSize: 12,
-    color: "#94A3B8",
     marginBottom: 4,
   },
   statValue: {
     fontSize: 16,
     fontWeight: "700",
-    color: "#F8FAFC",
   },
 
   // Chart Card
   chartCard: {
-    backgroundColor: "#1E293B",
     borderRadius: 16,
     padding: 16,
     marginBottom: 16,
@@ -277,7 +270,6 @@ const styles = StyleSheet.create({
   chartTitle: {
     fontSize: 15,
     fontWeight: "600",
-    color: "#F8FAFC",
     marginBottom: 16,
   },
   chartContainer: {
@@ -303,13 +295,11 @@ const styles = StyleSheet.create({
   },
   barLabel: {
     fontSize: 10,
-    color: "#64748B",
     marginTop: 8,
   },
 
   // All Time Card
   allTimeCard: {
-    backgroundColor: "#1E293B",
     borderRadius: 16,
     padding: 16,
     flexDirection: "row",
@@ -333,18 +323,15 @@ const styles = StyleSheet.create({
   allTimeDivider: {
     width: 1,
     height: 40,
-    backgroundColor: "#334155",
     marginHorizontal: 16,
   },
   allTimeLabel: {
     fontSize: 11,
-    color: "#94A3B8",
     marginBottom: 2,
   },
   allTimeValue: {
     fontSize: 14,
     fontWeight: "700",
-    color: "#F8FAFC",
   },
 
   // Transaction Section
@@ -354,14 +341,12 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#F8FAFC",
     marginBottom: 12,
   },
   transactionItem: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#1E293B",
     borderRadius: 12,
     padding: 14,
     marginBottom: 8,
@@ -388,12 +373,10 @@ const styles = StyleSheet.create({
   txDescription: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#F8FAFC",
     marginBottom: 2,
   },
   txDate: {
     fontSize: 11,
-    color: "#64748B",
   },
   txAmount: {
     fontSize: 14,

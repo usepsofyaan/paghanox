@@ -1,9 +1,8 @@
 import { useState, useEffect } from "react";
-import { StyleSheet, Text, TouchableOpacity, View, Dimensions, Alert } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View, Alert } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Location from "expo-location";
-
-const { width, height } = Dimensions.get("window");
+import { useTheme } from "@/context/ThemeContext";
 
 interface NearbyOrder {
   id: string;
@@ -29,6 +28,7 @@ const serviceIcons: Record<string, string> = {
 
 export default function MapsScreen() {
   const insets = useSafeAreaInsets();
+  const { theme, isDark } = useTheme();
   const [location, setLocation] = useState<Location.LocationObject | null>(null);
   const [loading, setLoading] = useState(true);
   const [locationError, setLocationError] = useState<string | null>(null);
@@ -75,7 +75,6 @@ export default function MapsScreen() {
         {
           text: "Ambil",
           onPress: () => {
-            // TODO: Implement order taking logic
             Alert.alert("Berhasil", "Pesanan berhasil diambil!");
             setSelectedOrder(null);
           },
@@ -84,29 +83,33 @@ export default function MapsScreen() {
     );
   };
 
+  // Dynamic map background based on theme
+  const mapBackground = isDark ? "#1a1f2e" : "#E5E7EB";
+  const gridColor = isDark ? "#2a3040" : "#D1D5DB";
+
   return (
     <View style={styles.root}>
       {/* Map Placeholder */}
       <View style={styles.mapContainer}>
         {loading ? (
-          <View style={styles.loadingContainer}>
+          <View style={[styles.loadingContainer, { backgroundColor: mapBackground }]}>
             <Text style={styles.loadingText}>📍</Text>
-            <Text style={styles.loadingLabel}>Mendapatkan lokasi...</Text>
+            <Text style={[styles.loadingLabel, { color: theme.textSecondary }]}>Mendapatkan lokasi...</Text>
           </View>
         ) : locationError ? (
-          <View style={styles.errorContainer}>
+          <View style={[styles.errorContainer, { backgroundColor: mapBackground }]}>
             <Text style={styles.errorIcon}>⚠️</Text>
             <Text style={styles.errorText}>{locationError}</Text>
-            <TouchableOpacity style={styles.retryButton} onPress={requestLocationPermission}>
+            <TouchableOpacity style={[styles.retryButton, { backgroundColor: theme.tint }]} onPress={requestLocationPermission}>
               <Text style={styles.retryText}>Coba Lagi</Text>
             </TouchableOpacity>
           </View>
         ) : (
-          <View style={styles.mapPlaceholder}>
+          <View style={[styles.mapPlaceholder, { backgroundColor: mapBackground }]}>
             {/* Simulated Map Grid */}
             <View style={styles.mapGrid}>
               {Array.from({ length: 16 }).map((_, i) => (
-                <View key={i} style={styles.gridCell} />
+                <View key={i} style={[styles.gridCell, { borderColor: gridColor }]} />
               ))}
             </View>
 
@@ -124,7 +127,7 @@ export default function MapsScreen() {
                 { top: "25%", left: "30%" },
                 { top: "40%", left: "65%" },
                 { top: "60%", left: "35%" },
-              ];
+              ] as const;
               return (
                 <TouchableOpacity
                   key={order.id}
@@ -141,7 +144,7 @@ export default function MapsScreen() {
 
         {/* Map Controls */}
         <View style={[styles.mapControls, { top: insets.top + 16 }]}>
-          <TouchableOpacity style={styles.controlButton} onPress={handleCenterLocation} activeOpacity={0.8}>
+          <TouchableOpacity style={[styles.controlButton, { backgroundColor: theme.backgroundSecondary }]} onPress={handleCenterLocation} activeOpacity={0.8}>
             <Text style={styles.controlIcon}>🎯</Text>
           </TouchableOpacity>
         </View>
@@ -149,11 +152,11 @@ export default function MapsScreen() {
         {/* Location Info */}
         {location && (
           <View style={[styles.locationInfo, { bottom: selectedOrder ? 280 : 100 }]}>
-            <View style={styles.locationInfoContent}>
+            <View style={[styles.locationInfoContent, { backgroundColor: theme.backgroundSecondary }]}>
               <Text style={styles.locationIcon}>📍</Text>
               <View>
-                <Text style={styles.locationLabel}>Lokasi Anda</Text>
-                <Text style={styles.locationCoords}>
+                <Text style={[styles.locationLabel, { color: theme.textSecondary }]}>Lokasi Anda</Text>
+                <Text style={[styles.locationCoords, { color: theme.text }]}>
                   {location.coords.latitude.toFixed(6)}, {location.coords.longitude.toFixed(6)}
                 </Text>
               </View>
@@ -164,43 +167,43 @@ export default function MapsScreen() {
 
       {/* Nearby Orders List */}
       {!selectedOrder && (
-        <View style={[styles.bottomSheet, { paddingBottom: insets.bottom + 100 }]}>
-          <View style={styles.sheetHandle} />
+        <View style={[styles.bottomSheet, { paddingBottom: insets.bottom + 100, backgroundColor: theme.background }]}>
+          <View style={[styles.sheetHandle, { backgroundColor: theme.border }]} />
           <View style={styles.sheetHeader}>
-            <Text style={styles.sheetTitle}>Pesanan Terdekat</Text>
-            <Text style={styles.sheetSubtitle}>{mockNearbyOrders.length} pesanan dalam area</Text>
+            <Text style={[styles.sheetTitle, { color: theme.text }]}>Pesanan Terdekat</Text>
+            <Text style={[styles.sheetSubtitle, { color: theme.textSecondary }]}>{mockNearbyOrders.length} pesanan dalam area</Text>
           </View>
 
           <View style={styles.ordersList}>
             {mockNearbyOrders.map((order) => (
               <TouchableOpacity
                 key={order.id}
-                style={styles.orderCard}
+                style={[styles.orderCard, { backgroundColor: theme.background }]}
                 onPress={() => handleTakeOrder(order)}
                 activeOpacity={0.8}
               >
                 <View style={styles.orderHeader}>
-                  <View style={styles.serviceTag}>
+                  <View style={[styles.serviceTag, { backgroundColor: theme.border }]}>
                     <Text style={styles.serviceIcon}>{serviceIcons[order.type]}</Text>
-                    <Text style={styles.serviceName}>{order.type}</Text>
+                    <Text style={[styles.serviceName, { color: theme.text }]}>{order.type}</Text>
                   </View>
-                  <Text style={styles.orderDistance}>{order.distance}</Text>
+                  <Text style={[styles.orderDistance, { color: theme.tint }]}>{order.distance}</Text>
                 </View>
                 <View style={styles.orderRoute}>
                   <View style={styles.routePoint}>
                     <View style={[styles.dot, { backgroundColor: "#22C55E" }]} />
-                    <Text style={styles.routeText} numberOfLines={1}>{order.pickup}</Text>
+                    <Text style={[styles.routeText, { color: theme.textSecondary }]} numberOfLines={1}>{order.pickup}</Text>
                   </View>
-                  <View style={styles.routeLine} />
+                  <View style={[styles.routeLine, { backgroundColor: theme.border }]} />
                   <View style={styles.routePoint}>
                     <View style={[styles.dot, { backgroundColor: "#EF4444" }]} />
-                    <Text style={styles.routeText} numberOfLines={1}>{order.destination}</Text>
+                    <Text style={[styles.routeText, { color: theme.textSecondary }]} numberOfLines={1}>{order.destination}</Text>
                   </View>
                 </View>
                 <View style={styles.orderFooter}>
                   <Text style={styles.orderFare}>{order.fare}</Text>
                   <TouchableOpacity
-                    style={styles.takeButton}
+                    style={[styles.takeButton, { backgroundColor: theme.tint }]}
                     onPress={() => handleTakeOrder(order)}
                     activeOpacity={0.8}
                   >
@@ -215,61 +218,61 @@ export default function MapsScreen() {
 
       {/* Selected Order Detail */}
       {selectedOrder && (
-        <View style={[styles.bottomSheet, styles.selectedSheet, { paddingBottom: insets.bottom + 20 }]}>
-          <View style={styles.sheetHandle} />
+        <View style={[styles.bottomSheet, styles.selectedSheet, { paddingBottom: insets.bottom + 20, backgroundColor: theme.backgroundSecondary }]}>
+          <View style={[styles.sheetHandle, { backgroundColor: theme.border }]} />
           <View style={styles.sheetHeader}>
-            <Text style={styles.sheetTitle}>Detail Pesanan</Text>
+            <Text style={[styles.sheetTitle, { color: theme.text }]}>Detail Pesanan</Text>
             <TouchableOpacity onPress={() => setSelectedOrder(null)}>
-              <Text style={styles.closeButton}>✕</Text>
+              <Text style={[styles.closeButton, { color: theme.textMuted }]}>✕</Text>
             </TouchableOpacity>
           </View>
 
           <View style={styles.detailContent}>
-            <View style={styles.detailRow}>
+            <View style={[styles.detailRow, { borderBottomColor: theme.border }]}>
               <View style={styles.detailLabel}>
                 <Text style={styles.detailIcon}>📦</Text>
-                <Text style={styles.detailLabelText}>Layanan</Text>
+                <Text style={[styles.detailLabelText, { color: theme.textSecondary }]}>Layanan</Text>
               </View>
               <View style={styles.detailValueRow}>
                 <Text style={styles.detailIcon}>{serviceIcons[selectedOrder.type]}</Text>
-                <Text style={styles.detailValue}>{selectedOrder.type}</Text>
+                <Text style={[styles.detailValue, { color: theme.text }]}>{selectedOrder.type}</Text>
               </View>
             </View>
 
-            <View style={styles.detailRow}>
+            <View style={[styles.detailRow, { borderBottomColor: theme.border }]}>
               <View style={styles.detailLabel}>
                 <Text style={styles.detailIcon}>📍</Text>
-                <Text style={styles.detailLabelText}>Penjemputan</Text>
+                <Text style={[styles.detailLabelText, { color: theme.textSecondary }]}>Penjemputan</Text>
               </View>
-              <Text style={styles.detailValue}>{selectedOrder.pickup}</Text>
+              <Text style={[styles.detailValue, { color: theme.text }]}>{selectedOrder.pickup}</Text>
             </View>
 
-            <View style={styles.detailRow}>
+            <View style={[styles.detailRow, { borderBottomColor: theme.border }]}>
               <View style={styles.detailLabel}>
                 <Text style={styles.detailIcon}>🏁</Text>
-                <Text style={styles.detailLabelText}>Tujuan</Text>
+                <Text style={[styles.detailLabelText, { color: theme.textSecondary }]}>Tujuan</Text>
               </View>
-              <Text style={styles.detailValue}>{selectedOrder.destination}</Text>
+              <Text style={[styles.detailValue, { color: theme.text }]}>{selectedOrder.destination}</Text>
             </View>
 
-            <View style={styles.detailRow}>
+            <View style={[styles.detailRow, { borderBottomColor: theme.border }]}>
               <View style={styles.detailLabel}>
                 <Text style={styles.detailIcon}>📏</Text>
-                <Text style={styles.detailLabelText}>Jarak</Text>
+                <Text style={[styles.detailLabelText, { color: theme.textSecondary }]}>Jarak</Text>
               </View>
-              <Text style={styles.detailValue}>{selectedOrder.distance}</Text>
+              <Text style={[styles.detailValue, { color: theme.text }]}>{selectedOrder.distance}</Text>
             </View>
 
-            <View style={styles.detailRow}>
+            <View style={[styles.detailRow, { borderBottomColor: theme.border }]}>
               <View style={styles.detailLabel}>
                 <Text style={styles.detailIcon}>💰</Text>
-                <Text style={styles.detailLabelText}>Fare</Text>
+                <Text style={[styles.detailLabelText, { color: theme.textSecondary }]}>Fare</Text>
               </View>
               <Text style={[styles.detailValue, styles.fareValue]}>{selectedOrder.fare}</Text>
             </View>
           </View>
 
-          <TouchableOpacity style={styles.confirmButton} onPress={handleConfirmTake} activeOpacity={0.8}>
+          <TouchableOpacity style={[styles.confirmButton, { backgroundColor: theme.tint }]} onPress={handleConfirmTake} activeOpacity={0.8}>
             <Text style={styles.confirmButtonText}>Ambil Pesanan Ini</Text>
           </TouchableOpacity>
         </View>
@@ -281,7 +284,6 @@ export default function MapsScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: "#0D0F14",
   },
 
   // Map Container
@@ -290,7 +292,6 @@ const styles = StyleSheet.create({
   },
   mapPlaceholder: {
     flex: 1,
-    backgroundColor: "#1a1f2e",
     position: "relative",
   },
   mapGrid: {
@@ -306,7 +307,6 @@ const styles = StyleSheet.create({
     width: "25%",
     height: "25%",
     borderWidth: 0.5,
-    borderColor: "#2a3040",
   },
 
   // Current Location Marker
@@ -366,7 +366,6 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#1a1f2e",
   },
   loadingText: {
     fontSize: 48,
@@ -374,13 +373,11 @@ const styles = StyleSheet.create({
   },
   loadingLabel: {
     fontSize: 16,
-    color: "#94A3B8",
   },
   errorContainer: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#1a1f2e",
     padding: 20,
   },
   errorIcon: {
@@ -394,7 +391,6 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   retryButton: {
-    backgroundColor: "#6366F1",
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 8,
@@ -414,7 +410,6 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "#1E293B",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 8,
@@ -437,7 +432,6 @@ const styles = StyleSheet.create({
   locationInfoContent: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#1E293B",
     borderRadius: 12,
     padding: 12,
   },
@@ -447,13 +441,11 @@ const styles = StyleSheet.create({
   },
   locationLabel: {
     fontSize: 12,
-    color: "#94A3B8",
     marginBottom: 2,
   },
   locationCoords: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#F8FAFC",
   },
 
   // Bottom Sheet
@@ -462,20 +454,18 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: "#0D0F14",
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     paddingHorizontal: 20,
     paddingTop: 12,
   },
   selectedSheet: {
-    backgroundColor: "#1E293B",
+    // Background set dynamically
   },
   sheetHandle: {
     width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: "#334155",
     alignSelf: "center",
     marginBottom: 16,
   },
@@ -488,15 +478,12 @@ const styles = StyleSheet.create({
   sheetTitle: {
     fontSize: 18,
     fontWeight: "700",
-    color: "#F8FAFC",
   },
   sheetSubtitle: {
     fontSize: 13,
-    color: "#94A3B8",
   },
   closeButton: {
     fontSize: 20,
-    color: "#64748B",
   },
 
   // Orders List
@@ -504,7 +491,6 @@ const styles = StyleSheet.create({
     maxHeight: 300,
   },
   orderCard: {
-    backgroundColor: "#0D0F14",
     borderRadius: 16,
     padding: 14,
     marginBottom: 10,
@@ -518,7 +504,6 @@ const styles = StyleSheet.create({
   serviceTag: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#334155",
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
@@ -530,11 +515,9 @@ const styles = StyleSheet.create({
   serviceName: {
     fontSize: 11,
     fontWeight: "600",
-    color: "#F8FAFC",
   },
   orderDistance: {
     fontSize: 12,
-    color: "#6366F1",
     fontWeight: "600",
   },
 
@@ -555,13 +538,11 @@ const styles = StyleSheet.create({
   routeLine: {
     width: 2,
     height: 16,
-    backgroundColor: "#334155",
     marginLeft: 3,
     marginVertical: 2,
   },
   routeText: {
     fontSize: 12,
-    color: "#94A3B8",
     flex: 1,
   },
 
@@ -577,7 +558,6 @@ const styles = StyleSheet.create({
     color: "#22C55E",
   },
   takeButton: {
-    backgroundColor: "#6366F1",
     paddingHorizontal: 20,
     paddingVertical: 8,
     borderRadius: 8,
@@ -598,7 +578,6 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: "#334155",
   },
   detailLabel: {
     flexDirection: "row",
@@ -610,7 +589,6 @@ const styles = StyleSheet.create({
   },
   detailLabelText: {
     fontSize: 13,
-    color: "#94A3B8",
   },
   detailValueRow: {
     flexDirection: "row",
@@ -619,7 +597,6 @@ const styles = StyleSheet.create({
   detailValue: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#F8FAFC",
   },
   fareValue: {
     fontSize: 18,
@@ -628,7 +605,6 @@ const styles = StyleSheet.create({
 
   // Confirm Button
   confirmButton: {
-    backgroundColor: "#6366F1",
     borderRadius: 12,
     paddingVertical: 14,
     alignItems: "center",

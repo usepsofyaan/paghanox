@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View, ScrollView, RefreshControl } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useTheme } from "@/context/ThemeContext";
 
 type OrderStatus = "pending" | "picked_up" | "delivering" | "completed" | "cancelled";
 
@@ -103,53 +104,53 @@ const serviceIcons: Record<string, string> = {
   GOJPER: "🚗",
 };
 
-function OrderCard({ order, onAction }: { order: Order; onAction?: () => void }) {
+function OrderCard({ order, onAction, theme }: { order: Order; onAction?: () => void; theme: any }) {
   const status = statusConfig[order.status];
   const isPending = order.status === "pending";
 
   return (
-    <View style={styles.orderCard}>
+    <View style={[styles.orderCard, { backgroundColor: theme.backgroundSecondary }]}>
       {/* Header */}
       <View style={styles.orderHeader}>
-        <View style={styles.serviceTag}>
+        <View style={[styles.serviceTag, { backgroundColor: theme.border }]}>
           <Text style={styles.serviceIcon}>{serviceIcons[order.serviceType]}</Text>
-          <Text style={styles.serviceName}>{order.serviceType}</Text>
+          <Text style={[styles.serviceName, { color: theme.text }]}>{order.serviceType}</Text>
         </View>
-        <Text style={styles.orderTime}>{order.createdAt}</Text>
+        <Text style={[styles.orderTime, { color: theme.textMuted }]}>{order.createdAt}</Text>
       </View>
 
       {/* Customer */}
       <View style={styles.customerRow}>
-        <View style={styles.avatarSmall}>
+        <View style={[styles.avatarSmall, { backgroundColor: theme.tint }]}>
           <Text style={styles.avatarTextSmall}>
             {order.customerName.charAt(0)}
           </Text>
         </View>
-        <Text style={styles.customerName}>{order.customerName}</Text>
+        <Text style={[styles.customerName, { color: theme.text }]}>{order.customerName}</Text>
       </View>
 
       {/* Route */}
       <View style={styles.routeContainer}>
         <View style={styles.routePoint}>
           <View style={[styles.dot, { backgroundColor: "#22C55E" }]} />
-          <Text style={styles.routeText} numberOfLines={1}>{order.pickup}</Text>
+          <Text style={[styles.routeText, { color: theme.textSecondary }]} numberOfLines={1}>{order.pickup}</Text>
         </View>
-        <View style={styles.routeLine} />
+        <View style={[styles.routeLine, { backgroundColor: theme.border }]} />
         <View style={styles.routePoint}>
           <View style={[styles.dot, { backgroundColor: "#EF4444" }]} />
-          <Text style={styles.routeText} numberOfLines={1}>{order.destination}</Text>
+          <Text style={[styles.routeText, { color: theme.textSecondary }]} numberOfLines={1}>{order.destination}</Text>
         </View>
       </View>
 
       {/* Footer */}
       <View style={styles.orderFooter}>
         <View style={styles.fareContainer}>
-          <Text style={styles.fareLabel}>Fare</Text>
-          <Text style={styles.fareValue}>{order.fare}</Text>
+          <Text style={[styles.fareLabel, { color: theme.textMuted }]}>Fare</Text>
+          <Text style={[styles.fareValue, { color: theme.tint }]}>{order.fare}</Text>
         </View>
         <View style={styles.distanceContainer}>
-          <Text style={styles.distanceLabel}>Distance</Text>
-          <Text style={styles.distanceValue}>{order.distance}</Text>
+          <Text style={[styles.distanceLabel, { color: theme.textMuted }]}>Distance</Text>
+          <Text style={[styles.distanceValue, { color: theme.text }]}>{order.distance}</Text>
         </View>
         <View style={[styles.statusBadge, { backgroundColor: status.bgColor }]}>
           <Text style={[styles.statusText, { color: status.color }]}>{status.label}</Text>
@@ -158,13 +159,13 @@ function OrderCard({ order, onAction }: { order: Order; onAction?: () => void })
 
       {/* Action Button */}
       {isPending && (
-        <TouchableOpacity style={styles.actionButton} onPress={onAction} activeOpacity={0.8}>
+        <TouchableOpacity style={[styles.actionButton, { backgroundColor: theme.tint }]} onPress={onAction} activeOpacity={0.8}>
           <Text style={styles.actionButtonText}>Ambil Pesanan</Text>
         </TouchableOpacity>
       )}
 
       {order.status === "picked_up" && (
-        <TouchableOpacity style={styles.actionButton} onPress={onAction} activeOpacity={0.8}>
+        <TouchableOpacity style={[styles.actionButton, { backgroundColor: theme.tint }]} onPress={onAction} activeOpacity={0.8}>
           <Text style={styles.actionButtonText}>Antar Sekarang</Text>
         </TouchableOpacity>
       )}
@@ -180,49 +181,49 @@ function OrderCard({ order, onAction }: { order: Order; onAction?: () => void })
 
 export default function OrdersScreen() {
   const insets = useSafeAreaInsets();
+  const { theme } = useTheme();
   const [activeTab, setActiveTab] = useState<"active" | "history">("active");
   const [refreshing, setRefreshing] = useState(false);
 
   const onRefresh = () => {
     setRefreshing(true);
-    // TODO: Fetch orders from Firebase
     setTimeout(() => setRefreshing(false), 1000);
   };
 
   const displayOrders = activeTab === "active" ? mockOrders : mockHistoryOrders;
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top }]}>
+    <View style={[styles.root, { paddingTop: insets.top, backgroundColor: theme.background }]}>
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Orders</Text>
-        <TouchableOpacity style={styles.notificationButton} activeOpacity={0.7}>
+        <Text style={[styles.headerTitle, { color: theme.text }]}>Orders</Text>
+        <TouchableOpacity style={[styles.notificationButton, { backgroundColor: theme.backgroundSecondary }]} activeOpacity={0.7}>
           <Text style={styles.notificationIcon}>🔔</Text>
-          <View style={styles.notificationBadge} />
+          <View style={[styles.notificationBadge, { backgroundColor: "#EF4444" }]} />
         </TouchableOpacity>
       </View>
 
       {/* Tab Selector */}
       <View style={styles.tabContainer}>
         <TouchableOpacity
-          style={[styles.tab, activeTab === "active" && styles.tabActive]}
+          style={[styles.tab]}
           onPress={() => setActiveTab("active")}
           activeOpacity={0.7}
         >
-          <Text style={[styles.tabText, activeTab === "active" && styles.tabTextActive]}>
+          <Text style={[styles.tabText, { color: activeTab === "active" ? theme.text : theme.textMuted }]}>
             Aktif
           </Text>
-          {activeTab === "active" && <View style={styles.tabIndicator} />}
+          {activeTab === "active" && <View style={[styles.tabIndicator, { backgroundColor: theme.tint }]} />}
         </TouchableOpacity>
         <TouchableOpacity
-          style={[styles.tab, activeTab === "history" && styles.tabActive]}
+          style={[styles.tab]}
           onPress={() => setActiveTab("history")}
           activeOpacity={0.7}
         >
-          <Text style={[styles.tabText, activeTab === "history" && styles.tabTextActive]}>
+          <Text style={[styles.tabText, { color: activeTab === "history" ? theme.text : theme.textMuted }]}>
             Riwayat
           </Text>
-          {activeTab === "history" && <View style={styles.tabIndicator} />}
+          {activeTab === "history" && <View style={[styles.tabIndicator, { backgroundColor: theme.tint }]} />}
         </TouchableOpacity>
       </View>
 
@@ -235,16 +236,16 @@ export default function OrdersScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor="#6366F1"
-            colors={["#6366F1"]}
+            tintColor={theme.tint}
+            colors={[theme.tint]}
           />
         }
       >
         {displayOrders.length === 0 ? (
           <View style={styles.emptyState}>
             <Text style={styles.emptyIcon}>📭</Text>
-            <Text style={styles.emptyTitle}>Tidak ada pesanan</Text>
-            <Text style={styles.emptySubtitle}>
+            <Text style={[styles.emptyTitle, { color: theme.text }]}>Tidak ada pesanan</Text>
+            <Text style={[styles.emptySubtitle, { color: theme.textMuted }]}>
               {activeTab === "active"
                 ? "Pesianan akan muncul di sini"
                 : "Riwayat pesanan kosong"}
@@ -252,7 +253,7 @@ export default function OrdersScreen() {
           </View>
         ) : (
           displayOrders.map((order) => (
-            <OrderCard key={order.id} order={order} />
+            <OrderCard key={order.id} order={order} theme={theme} />
           ))
         )}
       </ScrollView>
@@ -263,7 +264,6 @@ export default function OrdersScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: "#0D0F14",
   },
   header: {
     flexDirection: "row",
@@ -275,13 +275,11 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 28,
     fontWeight: "800",
-    color: "#F8FAFC",
   },
   notificationButton: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "#1E293B",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -295,9 +293,7 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: "#EF4444",
     borderWidth: 2,
-    borderColor: "#0D0F14",
   },
 
   // Tab
@@ -312,14 +308,9 @@ const styles = StyleSheet.create({
     marginRight: 8,
     position: "relative",
   },
-  tabActive: {},
   tabText: {
     fontSize: 15,
     fontWeight: "600",
-    color: "#64748B",
-  },
-  tabTextActive: {
-    color: "#F8FAFC",
   },
   tabIndicator: {
     position: "absolute",
@@ -327,7 +318,6 @@ const styles = StyleSheet.create({
     left: 16,
     right: 16,
     height: 3,
-    backgroundColor: "#6366F1",
     borderRadius: 2,
   },
 
@@ -342,7 +332,6 @@ const styles = StyleSheet.create({
 
   // Order Card
   orderCard: {
-    backgroundColor: "#1E293B",
     borderRadius: 16,
     padding: 16,
     marginBottom: 12,
@@ -356,7 +345,6 @@ const styles = StyleSheet.create({
   serviceTag: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#334155",
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 8,
@@ -368,11 +356,9 @@ const styles = StyleSheet.create({
   serviceName: {
     fontSize: 11,
     fontWeight: "600",
-    color: "#F8FAFC",
   },
   orderTime: {
     fontSize: 11,
-    color: "#64748B",
   },
 
   // Customer
@@ -385,7 +371,6 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: "#6366F1",
     alignItems: "center",
     justifyContent: "center",
     marginRight: 10,
@@ -398,7 +383,6 @@ const styles = StyleSheet.create({
   customerName: {
     fontSize: 15,
     fontWeight: "600",
-    color: "#F8FAFC",
   },
 
   // Route
@@ -418,13 +402,11 @@ const styles = StyleSheet.create({
   routeLine: {
     width: 2,
     height: 20,
-    backgroundColor: "#334155",
     marginLeft: 3,
     marginVertical: 2,
   },
   routeText: {
     fontSize: 13,
-    color: "#94A3B8",
     flex: 1,
   },
 
@@ -439,26 +421,22 @@ const styles = StyleSheet.create({
   },
   fareLabel: {
     fontSize: 10,
-    color: "#64748B",
     marginBottom: 2,
   },
   fareValue: {
     fontSize: 14,
     fontWeight: "700",
-    color: "#6366F1",
   },
   distanceContainer: {
     flex: 1,
   },
   distanceLabel: {
     fontSize: 10,
-    color: "#64748B",
     marginBottom: 2,
   },
   distanceValue: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#F8FAFC",
   },
   statusBadge: {
     paddingHorizontal: 10,
@@ -472,7 +450,6 @@ const styles = StyleSheet.create({
 
   // Action Button
   actionButton: {
-    backgroundColor: "#6366F1",
     borderRadius: 10,
     paddingVertical: 12,
     alignItems: "center",
@@ -507,12 +484,10 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 18,
     fontWeight: "700",
-    color: "#F8FAFC",
     marginBottom: 8,
   },
   emptySubtitle: {
     fontSize: 14,
-    color: "#64748B",
     textAlign: "center",
   },
 });
