@@ -1,8 +1,9 @@
 import { useRouter } from "expo-router";
 import { signInWithEmailAndPassword } from "firebase/auth";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Alert, Dimensions, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { auth } from "../lib/firebase";
+import { useAppSelector } from "@/hooks/redux";
 
 const { width } = Dimensions.get("window");
 
@@ -11,7 +12,23 @@ export default function SigninScreen() {
   const [password, setPassword] = useState<string>("");
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
+  const [isSignedIn, setIsSignedIn] = useState(false);
   const router = useRouter();
+  const { user } = useAppSelector((state) => state.auth);
+
+  // Handle redirect berdasarkan role setelah login berhasil
+  useEffect(() => {
+    if (isSignedIn && user) {
+      if (user.role === "driver") {
+        router.replace("/(driver)");
+      } else if (user.role === "seller") {
+        router.replace("/seller/dashboard");
+      } else {
+        router.replace("/(tabs)/index");
+      }
+      setIsSignedIn(false); // Reset flag
+    }
+  }, [isSignedIn, user]);
 
   const handleSignin = async () => {
     if (!email || !password) {
@@ -21,7 +38,7 @@ export default function SigninScreen() {
     setLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      router.replace("/profile");
+      setIsSignedIn(true); // Trigger redirect via useEffect
     } catch (error: any) {
       Alert.alert("Gagal Masuk", "Username atau password salah.");
     } finally {
@@ -65,7 +82,7 @@ export default function SigninScreen() {
           <View style={styles.inputWrap}>
             <Text style={styles.inputIcon}>🔒</Text>
             <TextInput style={[styles.input, { paddingRight: 44 }]} placeholder="••••••••" placeholderTextColor="#94A3B8" value={password} onChangeText={setPassword} secureTextEntry={!showPassword} />
-            <Pressable style={styles.eyeBtn} onPress={() => setShowPassword((v) => !v)}>
+            <Pressable style={styles.eyeBtn} onPress={() => setShowPassword((prev) => !prev)}>
               <Text style={styles.eyeIcon}>{showPassword ? "🙈" : "👁"}</Text>
             </Pressable>
           </View>

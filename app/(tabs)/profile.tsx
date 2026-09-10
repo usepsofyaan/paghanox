@@ -98,9 +98,11 @@ export default function ProfileScreen() {
             <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
               <Text style={styles.logoutText}>Logout</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.sellBtn} onPress={handleMulaiJualan}>
-              <Text style={styles.btnText}>Mulai Jualan</Text>
-            </TouchableOpacity>
+            {user?.role !== "driver" && (
+              <TouchableOpacity style={styles.sellBtn} onPress={handleMulaiJualan}>
+                <Text style={styles.btnText}>Mulai Jualan</Text>
+              </TouchableOpacity>
+            )}
           </>
         ) : (
           <>

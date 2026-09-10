@@ -4,6 +4,7 @@ interface User {
   email: string | null;
   namaLengkap: string | null;
   saldo: number;
+  role?: "user" | "driver" | "seller"; // Tambahkan role field
 }
 interface AuthState {
   user: User | null;

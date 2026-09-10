@@ -7,6 +7,7 @@ import { store } from "../redux";
 
 export const unstable_settings = {
   anchor: "(tabs)",
+  "(driver)": { initialRouteName: "index" },
 };
 
 // Warna biru utama aplikasi
@@ -25,6 +26,13 @@ function AppContent() {
     >
       <Stack.Screen
         name="(tabs)"
+        options={{
+          headerShown: false,
+          contentStyle: { backgroundColor: BLUE },
+        }}
+      />
+      <Stack.Screen
+        name="(driver)"
         options={{
           headerShown: false,
           contentStyle: { backgroundColor: BLUE },

@@ -19,8 +19,9 @@ export default function useAuthListener() {
           setUser({
             uid: user.uid,
             email: user.email,
-            namaLengkap: userData?.namaLengkap ?? null, // sesuaikan field name di database Anda
-            saldo: userData?.saldo ?? 0, // default saldo 0 jika tidak ada
+            namaLengkap: userData?.namaLengkap ?? null,
+            saldo: userData?.saldo ?? 0,
+            role: userData?.role ?? "user", // Default ke "user" jika tidak ada
           }),
         );
       } else {
