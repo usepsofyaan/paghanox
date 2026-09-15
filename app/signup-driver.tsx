@@ -290,31 +290,26 @@ export default function SignupDriverScreen() {
 
               <Text style={styles.label}>NAMA LENGKAP</Text>
               <View style={styles.inputWrap}>
-                <Text style={styles.inputIcon}>👤</Text>
                 <TextInput style={styles.input} placeholder="Nama lengkap kamu" placeholderTextColor="#94A3B8" value={namaLengkap} onChangeText={setNamaLengkap} />
               </View>
 
               <Text style={styles.label}>USERNAME</Text>
               <View style={styles.inputWrap}>
-                <Text style={styles.inputIcon}>@</Text>
                 <TextInput style={styles.input} placeholder="username_kamu" placeholderTextColor="#94A3B8" value={username} onChangeText={setUsername} autoCapitalize="none" />
               </View>
 
               <Text style={styles.label}>NO. HANDPHONE</Text>
               <View style={styles.inputWrap}>
-                <Text style={styles.inputIcon}>📱</Text>
                 <TextInput style={styles.input} placeholder="08xxxxxxxxxx" placeholderTextColor="#94A3B8" value={noHP} onChangeText={setNoHP} keyboardType="phone-pad" />
               </View>
 
               <Text style={styles.label}>EMAIL</Text>
               <View style={styles.inputWrap}>
-                <Text style={styles.inputIcon}>✉</Text>
                 <TextInput style={styles.input} placeholder="nama@email.com" placeholderTextColor="#94A3B8" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" />
               </View>
 
               <Text style={styles.label}>PASSWORD</Text>
               <View style={styles.inputWrap}>
-                <Text style={styles.inputIcon}>🔒</Text>
                 <TextInput style={[styles.input, { paddingRight: 44 }]} placeholder="Min. 6 karakter" placeholderTextColor="#94A3B8" value={password} onChangeText={setPassword} secureTextEntry={!showPassword} />
                 <Pressable style={styles.eyeBtn} onPress={() => setShowPassword((v) => !v)}>
                   <Text style={styles.eyeIcon}>{showPassword ? "🙈" : "👁"}</Text>
@@ -323,7 +318,6 @@ export default function SignupDriverScreen() {
 
               <Text style={styles.label}>KONFIRMASI PASSWORD</Text>
               <View style={styles.inputWrap}>
-                <Text style={styles.inputIcon}>🔒</Text>
                 <TextInput style={styles.input} placeholder="Ulangi password" placeholderTextColor="#94A3B8" value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry={!showPassword} />
               </View>
             </>
@@ -337,7 +331,6 @@ export default function SignupDriverScreen() {
 
               <Text style={styles.label}>NOMOR SIM C</Text>
               <View style={styles.inputWrap}>
-                <Text style={styles.inputIcon}>🪪</Text>
                 <TextInput style={styles.input} placeholder="12 digit nomor SIM" placeholderTextColor="#94A3B8" value={simNumber} onChangeText={setSimNumber} keyboardType="number-pad" maxLength={16} />
               </View>
 
@@ -373,13 +366,11 @@ export default function SignupDriverScreen() {
 
               <Text style={styles.label}>NAMA KENDARAAN</Text>
               <View style={styles.inputWrap}>
-                <Text style={styles.inputIcon}>🚗</Text>
                 <TextInput style={styles.input} placeholder="Contoh: Honda Vario 160 CBS ISS" placeholderTextColor="#94A3B8" value={vehicleName} onChangeText={setVehicleName} />
               </View>
 
               <Text style={styles.label}>NOMOR POLISI</Text>
               <View style={styles.inputWrap}>
-                <Text style={styles.inputIcon}>🔢</Text>
                 <TextInput style={styles.input} placeholder="Contoh: B 1234 ABC" placeholderTextColor="#94A3B8" value={plateNumber} onChangeText={(text) => setPlateNumber(text.toUpperCase())} autoCapitalize="characters" />
               </View>
 
@@ -644,10 +635,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     marginBottom: 16,
     paddingHorizontal: 12,
-  },
-  inputIcon: {
-    fontSize: 14,
-    marginRight: 8,
   },
   input: {
     flex: 1,
