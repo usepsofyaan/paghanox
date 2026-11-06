@@ -2,6 +2,7 @@ import { useRouter } from "expo-router";
 import { signOut } from "firebase/auth";
 import { get, getDatabase, ref } from "firebase/database";
 import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useSelector } from "react-redux";
 import { auth } from "../../lib/firebase";
 import { RootState } from "../../redux/index";
@@ -44,92 +45,94 @@ export default function ProfileScreen() {
 
   return (
     <View style={{ flex: 1 }}>
-      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      {/* Header Banner */}
-      <View style={styles.headerBanner}>
-        <Text style={styles.pageTitle}>Profil Saya</Text>
-        <View style={styles.avatarWrap}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{user ? "👤" : "🔐"}</Text>
+      <SafeAreaView style={styles.container} edges={["top"]}>
+        <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+          {/* Header Banner */}
+          <View style={styles.headerBanner}>
+            <Text style={styles.pageTitle}>Profil Saya</Text>
+            <View style={styles.avatarWrap}>
+              <View style={styles.avatar}>
+                <Text style={styles.avatarText}>{user ? "👤" : "🔐"}</Text>
+              </View>
+              {user && <View style={styles.onlineBadge} />}
+            </View>
           </View>
-          {user && <View style={styles.onlineBadge} />}
-        </View>
-      </View>
 
-      <View style={styles.body}>
-        {user ? (
-          <>
-            {/* Info */}
-            <Text style={styles.nameText}>{user.email}</Text>
-            <Text style={styles.subText}>Akun aktif</Text>
+          <View style={styles.body}>
+            {user ? (
+              <>
+                {/* Info */}
+                <Text style={styles.nameText}>{user.email}</Text>
+                <Text style={styles.subText}>Akun aktif</Text>
 
-            {/* Stats */}
-            <View style={styles.statsRow}>
-              {[
-                { val: "12", lbl: "Pesanan" },
-                { val: "4", lbl: "Wishlist" },
-                { val: "2", lbl: "Ulasan" },
-              ].map((s, i) => (
-                <View key={i} style={[styles.statItem, i < 2 && styles.statBorder]}>
-                  <Text style={styles.statVal}>{s.val}</Text>
-                  <Text style={styles.statLbl}>{s.lbl}</Text>
+                {/* Stats */}
+                <View style={styles.statsRow}>
+                  {[
+                    { val: "12", lbl: "Pesanan" },
+                    { val: "4", lbl: "Wishlist" },
+                    { val: "2", lbl: "Ulasan" },
+                  ].map((s, i) => (
+                    <View key={i} style={[styles.statItem, i < 2 && styles.statBorder]}>
+                      <Text style={styles.statVal}>{s.val}</Text>
+                      <Text style={styles.statLbl}>{s.lbl}</Text>
+                    </View>
+                  ))}
                 </View>
-              ))}
-            </View>
 
-            {/* Menu */}
-            <View style={styles.menuCard}>
-              {[
-                { icon: "🔒", label: "Keamanan Akun", bg: "#EFF6FF" },
-                { icon: "🔔", label: "Notifikasi", bg: "#F0FDF4" },
-                { icon: "🎨", label: "Tampilan", bg: "#FFF7ED" },
-              ].map((item, i) => (
-                <TouchableOpacity key={i} style={[styles.menuItem, i < 2 && styles.menuBorder]}>
-                  <View style={[styles.menuIcon, { backgroundColor: item.bg }]}>
-                    <Text style={{ fontSize: 14 }}>{item.icon}</Text>
-                  </View>
-                  <Text style={styles.menuLabel}>{item.label}</Text>
-                  <Text style={styles.menuChevron}>›</Text>
+                {/* Menu */}
+                <View style={styles.menuCard}>
+                  {[
+                    { icon: "🔒", label: "Keamanan Akun", bg: "#EFF6FF" },
+                    { icon: "🔔", label: "Notifikasi", bg: "#F0FDF4" },
+                    { icon: "🎨", label: "Tampilan", bg: "#FFF7ED" },
+                  ].map((item, i) => (
+                    <TouchableOpacity key={i} style={[styles.menuItem, i < 2 && styles.menuBorder]}>
+                      <View style={[styles.menuIcon, { backgroundColor: item.bg }]}>
+                        <Text style={{ fontSize: 14 }}>{item.icon}</Text>
+                      </View>
+                      <Text style={styles.menuLabel}>{item.label}</Text>
+                      <Text style={styles.menuChevron}>›</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+
+                {/* Logout */}
+                <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
+                  <Text style={styles.logoutText}>Logout</Text>
                 </TouchableOpacity>
-              ))}
-            </View>
+                {user?.role !== "driver" && (
+                  <TouchableOpacity style={styles.sellBtn} onPress={handleMulaiJualan}>
+                    <Text style={styles.btnText}>Mulai Jualan</Text>
+                  </TouchableOpacity>
+                )}
+              </>
+            ) : (
+              <>
+                <Text style={styles.nameText}>Belum Masuk</Text>
+                <Text style={styles.subText}>Login untuk melihat profil Anda</Text>
 
-            {/* Logout */}
-            <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
-              <Text style={styles.logoutText}>Logout</Text>
-            </TouchableOpacity>
-            {user?.role !== "driver" && (
-              <TouchableOpacity style={styles.sellBtn} onPress={handleMulaiJualan}>
-                <Text style={styles.btnText}>Mulai Jualan</Text>
-              </TouchableOpacity>
+                {/* Benefits card */}
+                <View style={styles.benefitCard}>
+                  <Text style={styles.benefitTitle}>Keuntungan bergabung:</Text>
+                  {["Simpan riwayat pesanan", "Wishlist favorit", "Notifikasi penawaran"].map((t, i) => (
+                    <Text key={i} style={styles.benefitItem}>
+                      ✓ {t}
+                    </Text>
+                  ))}
+                </View>
+
+                <TouchableOpacity style={styles.signinBtn} onPress={() => router.push("/signin")}>
+                  <Text style={styles.signinText}>Masuk / Sign In</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity style={styles.signupBtn} onPress={() => router.push("/signup")}>
+                  <Text style={styles.signupText}>Daftar / Sign Up</Text>
+                </TouchableOpacity>
+              </>
             )}
-          </>
-        ) : (
-          <>
-            <Text style={styles.nameText}>Belum Masuk</Text>
-            <Text style={styles.subText}>Login untuk melihat profil Anda</Text>
-
-            {/* Benefits card */}
-            <View style={styles.benefitCard}>
-              <Text style={styles.benefitTitle}>Keuntungan bergabung:</Text>
-              {["Simpan riwayat pesanan", "Wishlist favorit", "Notifikasi penawaran"].map((t, i) => (
-                <Text key={i} style={styles.benefitItem}>
-                  ✓ {t}
-                </Text>
-              ))}
-            </View>
-
-            <TouchableOpacity style={styles.signinBtn} onPress={() => router.push("/signin")}>
-              <Text style={styles.signinText}>Masuk / Sign In</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity style={styles.signupBtn} onPress={() => router.push("/signup")}>
-              <Text style={styles.signupText}>Daftar / Sign Up</Text>
-            </TouchableOpacity>
-          </>
-        )}
-      </View>
-    </ScrollView>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
     </View>
   );
 }
@@ -137,7 +140,8 @@ export default function ProfileScreen() {
 const BLUE = "#6366F1";
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#EEF0F5" },
+  container: { flex: 1 },
+  scroll: { flex: 1, backgroundColor: "#EEF0F5" },
   content: { paddingBottom: 40 },
 
   /* Header */
@@ -147,7 +151,7 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 32,
     borderBottomRightRadius: 32,
     alignItems: "center",
-    paddingTop: 14,
+    paddingTop: 0,
   },
   pageTitle: { color: "rgba(255,255,255,0.85)", fontSize: 14, fontWeight: "500" },
   avatarWrap: { position: "absolute", bottom: -36 },

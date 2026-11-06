@@ -2,7 +2,8 @@ import { useRouter } from "expo-router";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { child, get, ref, set } from "firebase/database";
 import { useState } from "react";
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { auth, db } from "../lib/firebase";
 
 export default function SignupDriverScreen() {
@@ -246,8 +247,9 @@ export default function SignupDriverScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === "ios" ? "padding" : "height"}>
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+    <View style={{ flex: 1 }}>
+      <SafeAreaView style={styles.container} edges={["top"]}>
+        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {/* ── Header / Brand ── */}
         <View style={styles.header}>
           <View style={styles.logoRow}>
@@ -493,12 +495,13 @@ export default function SignupDriverScreen() {
           </View>
         </View>
       </ScrollView>
-    </KeyboardAvoidingView>
+      </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: {
+  container: {
     flex: 1,
     backgroundColor: "#0D0F14",
   },
@@ -509,7 +512,7 @@ const styles = StyleSheet.create({
 
   /* Header */
   header: {
-    paddingTop: 64,
+    paddingTop: 16,
     paddingHorizontal: 28,
     paddingBottom: 36,
   },

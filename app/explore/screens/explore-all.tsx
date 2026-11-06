@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
@@ -19,8 +20,8 @@ export default function ExploreAllScreen() {
       <View style={{ flex: 1 }}>
         <SafeAreaView style={styles.container}>
           <View style={styles.header}>
-            <TouchableOpacity onPress={() => router.back()}>
-              <Text style={styles.backBtn}>← Kembali</Text>
+            <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+              <Ionicons name="arrow-back" size={24} color="#1A1A2E" />
             </TouchableOpacity>
             <Text style={styles.headerTitle}>Lihat Semua Produk</Text>
           </View>
@@ -37,8 +38,8 @@ export default function ExploreAllScreen() {
       <SafeAreaView style={styles.container} edges={["top"]}>
       {/* Header dengan tombol kembali */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()}>
-          <Text style={styles.backBtn}>← Kembali</Text>
+        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+          <Ionicons name="arrow-back" size={24} color="#1A1A2E" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Lihat Semua Produk</Text>
       </View>
@@ -90,10 +91,7 @@ const styles = StyleSheet.create({
     borderBottomColor: "#E5E7EB",
   },
   backBtn: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#6366F1",
-    marginRight: 12,
+    padding: 8,
   },
   headerTitle: {
     fontSize: 18,

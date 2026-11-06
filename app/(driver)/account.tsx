@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useRouter } from "expo-router";
-import { StyleSheet, Text, TouchableOpacity, View, Switch, Alert } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View, Switch, Alert, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppSelector } from "@/hooks/redux";
 import { useTheme } from "@/context/ThemeContext";
@@ -10,7 +10,8 @@ const MenuItems = [
   { id: 2, icon: "🚗", label: "Info Kendaraan", arrow: ">" },
   { id: 3, icon: "✅", label: "Verifikasi Akun", arrow: ">" },
   { id: 4, icon: "🔔", label: "Pengaturan Notifikasi", arrow: ">" },
-  { id: 5, icon: "❓", label: "Bantuan", arrow: ">" },
+  { id: 5, icon: "🏥", label: "Layanan BPJSTK", arrow: ">" },
+  { id: 6, icon: "❓", label: "Bantuan", arrow: ">" },
 ];
 
 export default function AccountScreen() {
@@ -46,7 +47,7 @@ export default function AccountScreen() {
       </View>
 
       {/* Content */}
-      <View style={styles.content}>
+      <ScrollView style={styles.content} showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         {/* Profile Card */}
         <View style={[styles.profileCard, { backgroundColor: theme.backgroundSecondary }]}>
           {/* Avatar */}
@@ -150,7 +151,7 @@ export default function AccountScreen() {
           <Text style={styles.logoutIcon}>🚪</Text>
           <Text style={styles.logoutText}>Keluar</Text>
         </TouchableOpacity>
-      </View>
+      </ScrollView>
     </View>
   );
 }
@@ -170,6 +171,9 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: 20,
+  },
+  scrollContent: {
+    paddingBottom: 40,
   },
 
   // Profile Card

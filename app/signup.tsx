@@ -1,20 +1,15 @@
 import { useRouter } from "expo-router";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function SignupScreen() {
   const router = useRouter();
 
   return (
-    <View style={styles.root}>
+    <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <View style={styles.container}>
         {/* ── Header / Brand ── */}
         <View style={styles.header}>
-          <View style={styles.logoRow}>
-            <View style={styles.logoMark}>
-              <Text style={styles.logoMarkText}>Px</Text>
-            </View>
-            <Text style={styles.logoName}>Paghanox</Text>
-          </View>
           <Text style={styles.heroTitle}>
             Bergabung dengan{"\n"}
             <Text style={styles.heroAccent}>Paghanox</Text>
@@ -23,13 +18,8 @@ export default function SignupScreen() {
         </View>
 
         {/* ── User Benefit Card ── */}
-        <TouchableOpacity
-          style={styles.benefitCard}
-          onPress={() => router.push("/signup-user")}
-          activeOpacity={0.85}
-        >
+        <TouchableOpacity style={styles.benefitCard} onPress={() => router.push("/signup-user")} activeOpacity={0.85}>
           <View style={styles.benefitHeader}>
-            <Text style={styles.benefitIcon}>👤</Text>
             <Text style={styles.benefitTitle}>Bergabung sebagai User</Text>
           </View>
           <Text style={styles.benefitSubtitle}>Belanja dan kelola pesanan dengan mudah</Text>
@@ -45,13 +35,8 @@ export default function SignupScreen() {
         </TouchableOpacity>
 
         {/* ── Driver Benefit Card ── */}
-        <TouchableOpacity
-          style={[styles.benefitCard, styles.benefitCardDriver]}
-          onPress={() => router.push("/signup-driver")}
-          activeOpacity={0.85}
-        >
+        <TouchableOpacity style={styles.benefitCard} onPress={() => router.push("/signup-driver")} activeOpacity={0.85}>
           <View style={styles.benefitHeader}>
-            <Text style={styles.benefitIcon}>🚗</Text>
             <Text style={[styles.benefitTitle, styles.benefitTitleDriver]}>Bergabung sebagai Driver</Text>
           </View>
           <Text style={styles.benefitSubtitle}>Mulai menghasilkan dengan menjadi driver Paghanox</Text>
@@ -65,63 +50,28 @@ export default function SignupScreen() {
             <Text style={styles.benefitArrow}>→</Text>
           </View>
         </TouchableOpacity>
-
-        {/* ── Sign In Link ── */}
-        <View style={styles.signinRow}>
-          <Text style={styles.signinText}>Sudah punya akun? </Text>
-          <TouchableOpacity onPress={() => router.push("/signin")}>
-            <Text style={styles.signinLink}>Masuk di sini</Text>
-          </TouchableOpacity>
-        </View>
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: "#0D0F14",
+    backgroundColor: "#EEF2FF",
   },
   container: {
     flex: 1,
     paddingHorizontal: 20,
-    paddingTop: 60,
-    paddingBottom: 40,
+    paddingBottom: 16,
   },
 
   /* Header */
   header: {
     marginBottom: 32,
   },
-  logoRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    marginBottom: 24,
-  },
-  logoMark: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: "#6366F1",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  logoMarkText: {
-    color: "#fff",
-    fontWeight: "800",
-    fontSize: 15,
-    letterSpacing: -0.5,
-  },
-  logoName: {
-    color: "#F1F5F9",
-    fontSize: 18,
-    fontWeight: "700",
-    letterSpacing: 0.4,
-  },
   heroTitle: {
-    color: "#F8FAFC",
+    color: "#0D1B2A",
     fontSize: 32,
     fontWeight: "800",
     lineHeight: 40,
@@ -129,47 +79,40 @@ const styles = StyleSheet.create({
     letterSpacing: -0.5,
   },
   heroAccent: {
-    color: "#818CF8",
+    color: "#6366F1",
   },
   heroSub: {
-    color: "#475569",
+    color: "#6B7280",
     fontSize: 14,
     lineHeight: 21,
   },
 
   /* Benefit Cards */
   benefitCard: {
-    backgroundColor: "#1E293B",
+    backgroundColor: "#FFFFFF",
     borderRadius: 20,
     padding: 24,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: "#334155",
+    borderColor: "#E5E7EB",
   },
-  benefitCardDriver: {
-    backgroundColor: "#1E1B4B",
-    borderColor: "#4338CA",
-  },
+
   benefitHeader: {
     flexDirection: "row",
     alignItems: "center",
     marginBottom: 8,
   },
-  benefitIcon: {
-    fontSize: 28,
-    marginRight: 12,
-  },
   benefitTitle: {
     fontSize: 18,
     fontWeight: "700",
-    color: "#F8FAFC",
+    color: "#0D1B2A",
   },
   benefitTitleDriver: {
-    color: "#C7D2FE",
+    color: "#FFFFFF",
   },
   benefitSubtitle: {
     fontSize: 13,
-    color: "#94A3B8",
+    color: "#6B7280",
     marginBottom: 16,
     marginLeft: 40,
   },
@@ -178,7 +121,7 @@ const styles = StyleSheet.create({
   },
   benefitItem: {
     fontSize: 13,
-    color: "#CBD5E1",
+    color: "#374151",
     marginBottom: 8,
     marginLeft: 40,
   },
@@ -203,23 +146,5 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: "700",
     color: "#FFFFFF",
-  },
-
-  /* Sign In Link */
-  signinRow: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    marginTop: "auto",
-    paddingTop: 20,
-  },
-  signinText: {
-    fontSize: 13,
-    color: "#64748B",
-  },
-  signinLink: {
-    fontSize: 13,
-    color: "#6366F1",
-    fontWeight: "600",
   },
 });
