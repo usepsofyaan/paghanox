@@ -413,6 +413,8 @@ export default function HomeScreen() {
                       router.push("/gojper");
                     } else if (item.title === "Goobar") {
                       router.push("/goobar");
+                    } else if (item.title === "Jasaku") {
+                      router.push("/jasaku");
                     }
                   }}
                 >

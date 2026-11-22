@@ -145,6 +145,13 @@ function AppContent() {
           contentStyle: { backgroundColor: BLUE },
         }}
       />
+      <Stack.Screen
+        name="jasaku"
+        options={{
+          headerShown: true,
+          contentStyle: { backgroundColor: BLUE },
+        }}
+      />
     </Stack>
   );
 }

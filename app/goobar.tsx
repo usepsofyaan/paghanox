@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Animated, Modal, Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Animated, Modal, Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useSelector } from "react-redux";
 
@@ -264,9 +264,7 @@ export default function Goobar() {
                 <Ionicons name="pricetag-outline" size={16} color={Colors.textSecondary} />
                 <Text style={styles.detailLabel}>Nama</Text>
               </View>
-              <Text style={styles.detailValue}>
-                {itemName || "Belum diisi"}
-              </Text>
+              <Text style={styles.detailValue}>{itemName || "Belum diisi"}</Text>
             </View>
 
             <View style={styles.detailDivider} />
@@ -276,9 +274,7 @@ export default function Goobar() {
                 <Ionicons name="scale-outline" size={16} color={Colors.textSecondary} />
                 <Text style={styles.detailLabel}>Berat</Text>
               </View>
-              <Text style={styles.detailValue}>
-                {itemWeight ? `${itemWeight} kg` : "Belum diisi"}
-              </Text>
+              <Text style={styles.detailValue}>{itemWeight ? `${itemWeight} kg` : "Belum diisi"}</Text>
             </View>
           </View>
         </View>
@@ -329,62 +325,60 @@ export default function Goobar() {
           <View style={styles.modalContent}>
             {!foundDriver ? (
               <>
-              {/* Searching Animation */}
-              <View style={styles.searchingContainer}>
-                <View style={styles.searchIconWrapper}>
-                  <Ionicons name="car" size={48} color={Colors.primary} />
-                </View>
-                <Text style={styles.searchingTitle}>Mencari Driver...</Text>
-                <Text style={styles.searchingSubtitle}>
-                  Mohon tunggu, kami sedang mencari driver terdekat
-                </Text>
+                {/* Searching Animation */}
+                <View style={styles.searchingContainer}>
+                  <View style={styles.searchIconWrapper}>
+                    <Ionicons name="car" size={48} color={Colors.primary} />
+                  </View>
+                  <Text style={styles.searchingTitle}>Mencari Driver...</Text>
+                  <Text style={styles.searchingSubtitle}>Mohon tunggu, kami sedang mencari driver terdekat</Text>
 
-                {/* Progress Bar */}
-                <View style={styles.progressBarContainer}>
-                  <View style={[styles.progressBar, { width: `${searchingProgress}%` }]} />
+                  {/* Progress Bar */}
+                  <View style={styles.progressBarContainer}>
+                    <View style={[styles.progressBar, { width: `${searchingProgress}%` }]} />
+                  </View>
+                  <Text style={styles.progressText}>{searchingProgress}%</Text>
                 </View>
-                <Text style={styles.progressText}>{searchingProgress}%</Text>
-              </View>
 
-              {/* Cancel Button */}
-              <TouchableOpacity style={styles.cancelBtn} onPress={handleCancelSearch}>
-                <Text style={styles.cancelBtnText}>Batal</Text>
-              </TouchableOpacity>
+                {/* Cancel Button */}
+                <TouchableOpacity style={styles.cancelBtn} onPress={handleCancelSearch}>
+                  <Text style={styles.cancelBtnText}>Batal</Text>
+                </TouchableOpacity>
               </>
             ) : (
               <>
-              {/* Driver Found */}
-              <View style={styles.driverFoundHeader}>
-                <Ionicons name="checkmark-circle" size={48} color={Colors.success} />
-                <Text style={styles.driverFoundTitle}>Driver Ditemukan!</Text>
-              </View>
-
-              {/* Driver Card */}
-              <View style={styles.driverCard}>
-                <View style={styles.driverAvatar}>
-                  <Text style={styles.driverAvatarText}>{foundDriver.photo}</Text>
+                {/* Driver Found */}
+                <View style={styles.driverFoundHeader}>
+                  <Ionicons name="checkmark-circle" size={48} color={Colors.success} />
+                  <Text style={styles.driverFoundTitle}>Driver Ditemukan!</Text>
                 </View>
-                <View style={styles.driverInfo}>
-                  <Text style={styles.driverName}>{foundDriver.name}</Text>
-                  <Text style={styles.driverVehicle}>{foundDriver.vehicle}</Text>
-                  <Text style={styles.driverPlate}>{foundDriver.plateNumber}</Text>
-                  <View style={styles.driverMeta}>
-                    <Ionicons name="star" size={14} color={Colors.warning} />
-                    <Text style={styles.driverRating}>{foundDriver.rating}</Text>
-                    <Text style={styles.driverDistance}>• {foundDriver.distance}</Text>
+
+                {/* Driver Card */}
+                <View style={styles.driverCard}>
+                  <View style={styles.driverAvatar}>
+                    <Text style={styles.driverAvatarText}>{foundDriver.photo}</Text>
+                  </View>
+                  <View style={styles.driverInfo}>
+                    <Text style={styles.driverName}>{foundDriver.name}</Text>
+                    <Text style={styles.driverVehicle}>{foundDriver.vehicle}</Text>
+                    <Text style={styles.driverPlate}>{foundDriver.plateNumber}</Text>
+                    <View style={styles.driverMeta}>
+                      <Ionicons name="star" size={14} color={Colors.warning} />
+                      <Text style={styles.driverRating}>{foundDriver.rating}</Text>
+                      <Text style={styles.driverDistance}>• {foundDriver.distance}</Text>
+                    </View>
                   </View>
                 </View>
-              </View>
 
-              {/* Action Buttons */}
-              <View style={styles.driverActions}>
-                <TouchableOpacity style={styles.declineBtn} onPress={handleCancelSearch}>
-                  <Text style={styles.declineBtnText}>Tolak</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.acceptBtn} onPress={handleAcceptDriver}>
-                  <Text style={styles.acceptBtnText}>Terima</Text>
-                </TouchableOpacity>
-              </View>
+                {/* Action Buttons */}
+                <View style={styles.driverActions}>
+                  <TouchableOpacity style={styles.declineBtn} onPress={handleCancelSearch}>
+                    <Text style={styles.declineBtnText}>Tolak</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={styles.acceptBtn} onPress={handleAcceptDriver}>
+                    <Text style={styles.acceptBtnText}>Terima</Text>
+                  </TouchableOpacity>
+                </View>
               </>
             )}
           </View>
