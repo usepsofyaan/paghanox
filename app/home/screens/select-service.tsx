@@ -5,6 +5,7 @@ import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "rea
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useSelector } from "react-redux";
 import { selectDestinationLocation, selectPickupLocation } from "@/features/location/store/location.selectors";
+import { forwardGeocode } from "@/lib/services/geolocationService";
 import { calculateRoute, estimateFare, RouteInfo } from "@/lib/services/routeService";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
@@ -62,8 +63,6 @@ export default function ServiceSelectionScreen() {
     const goobarFare = estimateFare(routeInfo.distance, "goobar");
     const foodperFare = estimateFare(routeInfo.distance, "foodper");
     const gojperFare = estimateFare(routeInfo.distance, "gojper");
-    const jasakuFare = estimateFare(routeInfo.distance, "jasaku");
-
     return [
       {
         id: "goobar",
@@ -79,9 +78,9 @@ export default function ServiceSelectionScreen() {
         id: "jasaku",
         name: "Jasaku",
         icon: require("@/assets/images/jasaku.png"),
-        description: "Jasa خدمات & perbaikan",
+        description: "Jasa rumah & perbaikan",
         estimatedTime: "~45 menit",
-        estimatedPrice: jasakuFare.formattedTotal,
+        estimatedPrice: "Harga sesuai layanan",
         color: "#CA8A04",
         bgColor: "#FEF9C3",
       },
@@ -109,6 +108,10 @@ export default function ServiceSelectionScreen() {
   }, [routeInfo]);
 
   const handleServiceSelect = (service: ServiceType) => {
+    if (service === "jasaku") {
+      router.push("/jasaku");
+      return;
+    }
     console.log(`Selected service: ${service}`);
   };
 

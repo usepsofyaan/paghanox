@@ -148,7 +148,35 @@ function AppContent() {
       <Stack.Screen
         name="jasaku"
         options={{
-          headerShown: true,
+          headerShown: false,
+          contentStyle: { backgroundColor: BLUE },
+        }}
+      />
+      <Stack.Screen
+        name="jasaku-service/[serviceId]"
+        options={{
+          headerShown: false,
+          contentStyle: { backgroundColor: BLUE },
+        }}
+      />
+      <Stack.Screen
+        name="jasaku-order/[orderId]"
+        options={{
+          headerShown: false,
+          contentStyle: { backgroundColor: BLUE },
+        }}
+      />
+      <Stack.Screen
+        name="jasa-provider/index"
+        options={{
+          headerShown: false,
+          contentStyle: { backgroundColor: BLUE },
+        }}
+      />
+      <Stack.Screen
+        name="jasa-provider/add-service"
+        options={{
+          headerShown: false,
           contentStyle: { backgroundColor: BLUE },
         }}
       />

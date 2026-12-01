@@ -23,6 +23,8 @@ export default function SigninScreen() {
         router.replace("/(driver)");
       } else if (user.role === "seller") {
         router.replace("/seller/dashboard");
+      } else if (user.role === "jasa") {
+        router.replace("/jasa-provider");
       } else {
         router.replace("/(tabs)/index");
       }

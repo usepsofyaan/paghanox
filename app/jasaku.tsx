@@ -1,37 +1,21 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { useRouter } from "expo-router";
+import { useEffect, useMemo, useState } from "react";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  listenJasaCategories,
+  listenJasaProviders,
+  listenJasaServices,
+} from "@/lib/services/jasaService";
+import type { JasaCategory, JasaProvider, JasaService } from "@/types/jasa";
 
 type IconName = React.ComponentProps<typeof Ionicons>["name"];
 
-type Category = {
-  id: string;
-  name: string;
+type CategoryTheme = {
   icon: IconName;
   color: string;
   backgroundColor: string;
-};
-
-type Service = {
-  id: string;
-  name: string;
-  categoryId: string;
-  description: string;
-  priceFrom: number;
-  icon: IconName;
-  orders: number;
-};
-
-type Partner = {
-  id: string;
-  name: string;
-  service: string;
-  categoryId: string;
-  distanceKm: number;
-  rating: number;
-  completedJobs: number;
-  available: boolean;
 };
 
 const COLORS = {
@@ -44,38 +28,64 @@ const COLORS = {
   green: "#059669",
 };
 
-const categories: Category[] = [
-  { id: "bersih", name: "Bersih rumah", icon: "sparkles-outline", color: "#0891B2", backgroundColor: "#CFFAFE" },
-  { id: "ac", name: "Servis AC", icon: "snow-outline", color: "#4F46E5", backgroundColor: "#E0E7FF" },
-  { id: "tukang", name: "Tukang", icon: "hammer-outline", color: "#C2410C", backgroundColor: "#FFEDD5" },
-  { id: "elektronik", name: "Elektronik", icon: "hardware-chip-outline", color: "#7C3AED", backgroundColor: "#EDE9FE" },
-  { id: "laundry", name: "Laundry", icon: "shirt-outline", color: "#DB2777", backgroundColor: "#FCE7F3" },
-  { id: "pijat", name: "Pijat", icon: "hand-left-outline", color: "#059669", backgroundColor: "#D1FAE5" },
-];
+const categoryThemes: Record<string, CategoryTheme> = {
+  kebersihan: { icon: "sparkles-outline", color: "#0891B2", backgroundColor: "#CFFAFE" },
+  kendaraan: { icon: "car-outline", color: "#4F46E5", backgroundColor: "#E0E7FF" },
+  pindahan: { icon: "cube-outline", color: "#7C3AED", backgroundColor: "#EDE9FE" },
+  tukang: { icon: "hammer-outline", color: "#C2410C", backgroundColor: "#FFEDD5" },
+};
 
-const services: Service[] = [
-  { id: "s1", name: "Bersih rumah", categoryId: "bersih", description: "Rumah lebih rapi dan bersih", priceFrom: 75000, icon: "sparkles-outline", orders: 320 },
-  { id: "s2", name: "Cuci AC", categoryId: "ac", description: "Perawatan AC rumah", priceFrom: 85000, icon: "snow-outline", orders: 290 },
-  { id: "s3", name: "Perbaikan keran", categoryId: "tukang", description: "Bantu perbaikan ringan di rumah", priceFrom: 50000, icon: "construct-outline", orders: 210 },
-  { id: "s4", name: "Servis elektronik", categoryId: "elektronik", description: "Pemeriksaan perangkat elektronik", priceFrom: 60000, icon: "hardware-chip-outline", orders: 180 },
-  { id: "s5", name: "Laundry kiloan", categoryId: "laundry", description: "Cuci dan setrika pakaian", priceFrom: 10000, icon: "shirt-outline", orders: 160 },
-  { id: "s6", name: "Pijat relaksasi", categoryId: "pijat", description: "Layanan pijat di rumah", priceFrom: 100000, icon: "hand-left-outline", orders: 120 },
-];
-
-const partners: Partner[] = [
-  { id: "p1", name: "Budi Santoso", service: "Spesialis AC", categoryId: "ac", distanceKm: 1.2, rating: 4.9, completedJobs: 128, available: true },
-  { id: "p2", name: "Siti Rahma", service: "Jasa bersih rumah", categoryId: "bersih", distanceKm: 1.8, rating: 4.8, completedJobs: 96, available: true },
-  { id: "p3", name: "Andi Saputra", service: "Tukang perbaikan", categoryId: "tukang", distanceKm: 2.4, rating: 4.7, completedJobs: 74, available: false },
-  { id: "p4", name: "Dewi Lestari", service: "Laundry antar jemput", categoryId: "laundry", distanceKm: 2.7, rating: 4.9, completedJobs: 112, available: true },
-];
+const defaultCategoryTheme: CategoryTheme = {
+  icon: "construct-outline",
+  color: "#6366F1",
+  backgroundColor: "#EEF2FF",
+};
 
 function formatRupiah(value: number) {
   return `Rp${value.toLocaleString("id-ID")}`;
 }
 
 export default function JasakuScreen() {
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [categories, setCategories] = useState<JasaCategory[]>([]);
+  const [services, setServices] = useState<JasaService[]>([]);
+  const [providers, setProviders] = useState<JasaProvider[]>([]);
+  const [loadingCategories, setLoadingCategories] = useState(true);
+  const [loadingServices, setLoadingServices] = useState(true);
+  const [loadingProviders, setLoadingProviders] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const unsubscribeCategories = listenJasaCategories((data) => {
+      setCategories(data);
+      setLoadingCategories(false);
+    }, (error) => {
+      setLoadError(error.message);
+      setLoadingCategories(false);
+    });
+    const unsubscribeServices = listenJasaServices((data) => {
+      setServices(data);
+      setLoadingServices(false);
+    }, (error) => {
+      setLoadError(error.message);
+      setLoadingServices(false);
+    });
+    const unsubscribeProviders = listenJasaProviders((data) => {
+      setProviders(data);
+      setLoadingProviders(false);
+    }, (error) => {
+      setLoadError(error.message);
+      setLoadingProviders(false);
+    });
+
+    return () => {
+      unsubscribeCategories();
+      unsubscribeServices();
+      unsubscribeProviders();
+    };
+  }, []);
 
   const normalizedQuery = query.trim().toLowerCase();
 
@@ -84,20 +94,28 @@ export default function JasakuScreen() {
       .filter((service) => !selectedCategory || service.categoryId === selectedCategory)
       .filter((service) => {
         if (!normalizedQuery) return true;
-        return service.name.toLowerCase().includes(normalizedQuery) || service.description.toLowerCase().includes(normalizedQuery);
+        return (
+          service.name.toLowerCase().includes(normalizedQuery) ||
+          service.description.toLowerCase().includes(normalizedQuery) ||
+          service.providerName.toLowerCase().includes(normalizedQuery)
+        );
       })
-      .sort((a, b) => b.orders - a.orders);
-  }, [normalizedQuery, selectedCategory]);
+      .sort((a, b) => (b.orders ?? 0) - (a.orders ?? 0));
+  }, [normalizedQuery, selectedCategory, services]);
 
-  const nearbyPartners = useMemo(() => {
-    return partners
-      .filter((partner) => !selectedCategory || partner.categoryId === selectedCategory)
+  const filteredProviders = useMemo(() => {
+    return providers
+      .filter((partner) => partner.active)
+      .filter((partner) => !selectedCategory || partner.serviceCategoryIds.includes(selectedCategory))
       .filter((partner) => {
         if (!normalizedQuery) return true;
-        return partner.name.toLowerCase().includes(normalizedQuery) || partner.service.toLowerCase().includes(normalizedQuery);
+        return (
+          partner.displayName.toLowerCase().includes(normalizedQuery) ||
+          partner.area.toLowerCase().includes(normalizedQuery)
+        );
       })
-      .sort((a, b) => a.distanceKm - b.distanceKm);
-  }, [normalizedQuery, selectedCategory]);
+      .sort((a, b) => (b.completedJobs ?? 0) - (a.completedJobs ?? 0));
+  }, [normalizedQuery, selectedCategory, providers]);
 
   const selectedCategoryName = categories.find((category) => category.id === selectedCategory)?.name;
 
@@ -123,25 +141,32 @@ export default function JasakuScreen() {
           )}
         </View>
 
-        <View style={styles.categoryGrid}>
-          {categories.map((category) => {
-            const isSelected = selectedCategory === category.id;
-            return (
-              <TouchableOpacity
-                key={category.id}
-                style={[styles.categoryItem, isSelected && styles.categoryItemSelected]}
-                onPress={() => setSelectedCategory(isSelected ? null : category.id)}
-                accessibilityRole="button"
-                accessibilityState={{ selected: isSelected }}
-              >
-                <View style={[styles.categoryIcon, { backgroundColor: category.backgroundColor }]}>
-                  <Ionicons name={category.icon} size={23} color={category.color} />
-                </View>
-                <Text style={styles.categoryName}>{category.name}</Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
+        {loadingCategories ? (
+          <ActivityIndicator size="small" color={COLORS.primary} style={styles.loading} />
+        ) : categories.length > 0 ? (
+          <View style={styles.categoryGrid}>
+            {categories.map((category) => {
+              const isSelected = selectedCategory === category.id;
+              const theme = categoryThemes[category.id] ?? defaultCategoryTheme;
+              return (
+                <TouchableOpacity
+                  key={category.id}
+                  style={[styles.categoryItem, isSelected && styles.categoryItemSelected]}
+                  onPress={() => setSelectedCategory(isSelected ? null : category.id)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected }}
+                >
+                  <View style={[styles.categoryIcon, { backgroundColor: theme.backgroundColor }]}>
+                    <Ionicons name={theme.icon} size={23} color={theme.color} />
+                  </View>
+                  <Text style={styles.categoryName}>{category.name}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        ) : (
+          <Text style={styles.emptyText}>Kategori jasa belum tersedia.</Text>
+        )}
 
         <View style={styles.sectionHeader}>
           <View>
@@ -151,20 +176,33 @@ export default function JasakuScreen() {
           <Ionicons name="trending-up-outline" size={20} color={COLORS.primary} />
         </View>
 
-        {filteredServices.length > 0 ? (
+        {loadingServices ? (
+          <ActivityIndicator size="small" color={COLORS.primary} style={styles.loading} />
+        ) : filteredServices.length > 0 ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.popularList}>
             {filteredServices.map((service) => (
-              <TouchableOpacity key={service.id} style={styles.serviceCard} accessibilityRole="button">
+              <TouchableOpacity
+                key={service.id}
+                style={styles.serviceCard}
+                accessibilityRole="button"
+                onPress={() => router.push({ pathname: "/jasaku-service/[serviceId]", params: { serviceId: service.id } })}
+              >
                 <View style={styles.serviceIcon}>
-                  <Ionicons name={service.icon} size={24} color={COLORS.primary} />
+                  <Ionicons
+                    name={categoryThemes[service.categoryId]?.icon ?? defaultCategoryTheme.icon}
+                    size={24}
+                    color={COLORS.primary}
+                  />
                 </View>
                 <Text style={styles.serviceName}>{service.name}</Text>
                 <Text style={styles.serviceDescription} numberOfLines={1}>
-                  {service.description}
+                  {service.providerName} · {service.description}
                 </Text>
                 <View style={styles.serviceFooter}>
                   <Text style={styles.priceText}>Mulai {formatRupiah(service.priceFrom)}</Text>
-                  <Text style={styles.orderText}>{service.orders}+ pesanan</Text>
+                  <Text style={styles.orderText}>
+                    {categories.find((category) => category.id === service.categoryId)?.name}
+                  </Text>
                 </View>
               </TouchableOpacity>
             ))}
@@ -175,51 +213,52 @@ export default function JasakuScreen() {
 
         <View style={styles.sectionHeader}>
           <View>
-            <Text style={styles.sectionTitle}>Mitra teknisi terdekat</Text>
-            <Text style={styles.sectionSubtitle}>{selectedCategoryName ? `Mitra ${selectedCategoryName.toLowerCase()} di dekatmu` : "Mitra yang siap membantu"}</Text>
+            <Text style={styles.sectionTitle}>Penyedia jasa</Text>
+            <Text style={styles.sectionSubtitle}>{selectedCategoryName ? `Penyedia ${selectedCategoryName.toLowerCase()}` : "Penyedia jasa aktif"}</Text>
           </View>
-          <TouchableOpacity accessibilityRole="button">
-            <Text style={styles.linkText}>Lihat semua</Text>
-          </TouchableOpacity>
         </View>
 
-        {nearbyPartners.length > 0 ? (
-          nearbyPartners.map((partner) => (
-            <TouchableOpacity key={partner.id} style={styles.partnerCard} accessibilityRole="button">
+        {loadingProviders ? (
+          <ActivityIndicator size="small" color={COLORS.primary} style={styles.loading} />
+        ) : filteredProviders.length > 0 ? (
+          filteredProviders.map((partner) => (
+            <View key={partner.id} style={styles.partnerCard}>
               <View style={styles.partnerAvatar}>
                 <Ionicons name="person-outline" size={25} color={COLORS.primary} />
               </View>
               <View style={styles.partnerInfo}>
                 <View style={styles.partnerNameRow}>
-                  <Text style={styles.partnerName}>{partner.name}</Text>
-                  <Ionicons name="star" size={14} color="#F59E0B" />
-                  <Text style={styles.ratingText}>{partner.rating.toFixed(1)}</Text>
+                  <Text style={styles.partnerName}>{partner.displayName}</Text>
+                  {typeof partner.rating === "number" && (
+                    <>
+                      <Ionicons name="star" size={14} color="#F59E0B" />
+                      <Text style={styles.ratingText}>{partner.rating.toFixed(1)}</Text>
+                    </>
+                  )}
                 </View>
-                <Text style={styles.partnerService}>{partner.service}</Text>
+                <Text style={styles.partnerService}>
+                  {partner.serviceCategoryIds
+                    .map((id) => categories.find((category) => category.id === id)?.name)
+                    .filter((name): name is string => Boolean(name))
+                    .join(", ")}
+                </Text>
                 <View style={styles.partnerMeta}>
                   <Ionicons name="location-outline" size={14} color={COLORS.secondaryText} />
-                  <Text style={styles.metaText}>{partner.distanceKm} km</Text>
-                  <Text style={styles.metaDot}>·</Text>
-                  <Text style={styles.metaText}>{partner.completedJobs} pekerjaan</Text>
+                  <Text style={styles.metaText}>{partner.area || "Area layanan belum dicantumkan"}</Text>
+                  {typeof partner.completedJobs === "number" && (
+                    <>
+                      <Text style={styles.metaDot}>·</Text>
+                      <Text style={styles.metaText}>{partner.completedJobs} pekerjaan</Text>
+                    </>
+                  )}
                 </View>
               </View>
-
-              <TouchableOpacity
-                style={styles.chatButton}
-                onPress={() => {
-                  // Tambahkan navigasi ke halaman chat di sini
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={`Chat dengan ${partner.name}`}
-              >
-                <Ionicons name="chatbubble-outline" size={16} color={COLORS.white} />
-                <Text style={styles.chatButtonText}>Chat</Text>
-              </TouchableOpacity>
-            </TouchableOpacity>
+            </View>
           ))
         ) : (
-          <Text style={styles.emptyText}>Belum ada mitra untuk pencarian ini.</Text>
+          <Text style={styles.emptyText}>Belum ada penyedia untuk pencarian ini.</Text>
         )}
+        {loadError && <Text style={styles.errorText}>Gagal memuat data Jasaku: {loadError}</Text>}
       </ScrollView>
     </SafeAreaView>
   );
@@ -333,19 +372,6 @@ const styles = StyleSheet.create({
   metaText: { color: COLORS.secondaryText, fontSize: 11 },
   metaDot: { color: "#94A3B8" },
   emptyText: { color: COLORS.secondaryText, fontSize: 13, paddingVertical: 16 },
-  chatButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 9,
-    marginLeft: 8,
-    backgroundColor: COLORS.primary,
-    borderRadius: 10,
-  },
-  chatButtonText: {
-    color: COLORS.white,
-    fontSize: 12,
-    fontWeight: "700",
-  },
+  loading: { paddingVertical: 16 },
+  errorText: { color: "#B91C1C", fontSize: 13, paddingVertical: 12 },
 });
