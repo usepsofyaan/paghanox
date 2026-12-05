@@ -1,16 +1,18 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { getDatabase, push, ref, update } from "firebase/database";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { auth } from "../../lib/firebase";
 import { isCloudinaryConfigured, pickImageFromGallery, takePhotoWithCamera, uploadToCloudinary } from "../../lib/services/imageService";
+import { getCurrentSellerBusinessType, requireSellerBusinessType } from "../../lib/services/sellerAccess";
 
 export default function AddProductsScreen() {
   const router = useRouter();
 
+  const [checkingAccess, setCheckingAccess] = useState(true);
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [image, setImage] = useState(""); // Cloudinary URL
@@ -19,6 +21,36 @@ export default function AddProductsScreen() {
   const [stock, setStock] = useState("");
   const [loading, setLoading] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const checkAccess = async () => {
+      try {
+        const businessType = await getCurrentSellerBusinessType();
+        if (!active) return;
+        if (businessType === "product") {
+          setCheckingAccess(false);
+          return;
+        }
+        Alert.alert(
+          "Akses dibatasi",
+          businessType === "service"
+            ? "Akun seller jasa tidak dapat menambahkan produk."
+            : "Lengkapi jenis usaha seller terlebih dahulu.",
+        );
+        router.replace(businessType === "service" ? "/jasa-provider" : "/seller/sell");
+      } catch (error) {
+        if (!active) return;
+        Alert.alert("Akses ditolak", error instanceof Error ? error.message : "Silakan masuk terlebih dahulu.");
+        router.replace("/signin");
+      }
+    };
+
+    void checkAccess();
+    return () => {
+      active = false;
+    };
+  }, [router]);
 
   // Show image picker options (Camera or Gallery)
   const showImagePickerOptions = () => {
@@ -122,6 +154,7 @@ export default function AddProductsScreen() {
         Alert.alert("Error", "User tidak login");
         return;
       }
+      await requireSellerBusinessType("product");
 
       // Generate productId
       const newProductRef = push(ref(db, "products"));
@@ -158,8 +191,7 @@ export default function AddProductsScreen() {
 
       router.back();
     } catch (err) {
-      console.log(err);
-      Alert.alert("Error", "Gagal tambah produk");
+      Alert.alert("Error", err instanceof Error ? err.message : "Gagal tambah produk");
     } finally {
       setLoading(false);
     }
@@ -168,6 +200,11 @@ export default function AddProductsScreen() {
   return (
     <View style={{ flex: 1 }}>
       <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }} edges={["top"]}>
+        {checkingAccess ? (
+          <View style={styles.accessLoading}>
+            <ActivityIndicator size="large" color="#2563eb" />
+          </View>
+        ) : (
         <ScrollView contentContainerStyle={styles.container}>
           <Text style={styles.title}>Tambah Produk</Text>
 
@@ -229,12 +266,14 @@ export default function AddProductsScreen() {
             {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Simpan Produk</Text>}
           </TouchableOpacity>
         </ScrollView>
+        )}
       </SafeAreaView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  accessLoading: { flex: 1, alignItems: "center", justifyContent: "center" },
   container: {
     padding: 20,
     backgroundColor: "#f3f4f6",

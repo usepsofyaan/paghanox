@@ -1,4 +1,5 @@
 import { get, getDatabase, onValue, ref, update } from "firebase/database";
+import { requireSellerBusinessType } from "@/lib/services/sellerAccess";
 
 export const listenSellerProductIds = (sellerId: string, callback: any) => {
   const db = getDatabase();
@@ -29,6 +30,7 @@ export const getProductsByIds = async (ids: string[]) => {
 };
 
 export const deleteProductService = async (productId: string, sellerId: string, category: string) => {
+  await requireSellerBusinessType("product");
   const db = getDatabase();
 
   const updates: any = {};

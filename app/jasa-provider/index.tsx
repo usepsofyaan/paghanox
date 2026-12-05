@@ -1,11 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { get, ref } from "firebase/database";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { auth, db } from "@/lib/firebase";
+import { auth } from "@/lib/firebase";
 import { listenJasaOrders, updateJasaOrderStatus } from "@/lib/services/jasaService";
+import { requireSellerBusinessType } from "@/lib/services/sellerAccess";
 import type { JasaOrder, JasaOrderStatus } from "@/types/jasa";
 
 const COLORS = {
@@ -43,14 +43,8 @@ export default function JasaProviderScreen() {
     let unsubscribe: (() => void) | undefined;
     const loadProviderOrders = async () => {
       try {
-        const userSnapshot = await get(ref(db, `users/${providerId}`));
+        await requireSellerBusinessType("service");
         if (!active) return;
-        const role = userSnapshot.val()?.role;
-        if (!userSnapshot.exists() || (role !== "jasa" && role !== "seller")) {
-          setLoading(false);
-          setError("Halaman ini hanya untuk penyedia jasa.");
-          return;
-        }
 
         unsubscribe = listenJasaOrders("providerId", providerId, (data) => {
           setOrders(data);

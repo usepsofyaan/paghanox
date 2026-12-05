@@ -1,10 +1,13 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import type { SellerBusinessType } from "@/types/seller";
+
 interface User {
   uid: string;
   email: string | null;
   namaLengkap: string | null;
   saldo: number;
   role?: "user" | "driver" | "seller" | "jasa";
+  businessType?: SellerBusinessType;
 }
 interface AuthState {
   user: User | null;

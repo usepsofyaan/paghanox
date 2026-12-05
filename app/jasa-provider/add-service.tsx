@@ -14,6 +14,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { auth, db } from "@/lib/firebase";
 import { listenJasaCategories, publishJasaService } from "@/lib/services/jasaService";
+import { requireSellerBusinessType } from "@/lib/services/sellerAccess";
 import type { JasaCategory } from "@/types/jasa";
 
 const COLORS = {
@@ -58,13 +59,14 @@ export default function JasaProviderAddServiceScreen() {
       }
 
       try {
+        await requireSellerBusinessType("service");
+        if (!active) return;
         const [userSnapshot, providerSnapshot] = await Promise.all([
           get(ref(db, `users/${uid}`)),
           get(ref(db, `jasaProviders/${uid}`)),
         ]);
         if (!active) return;
-        const role = userSnapshot.val()?.role;
-        if (!userSnapshot.exists() || (role !== "jasa" && role !== "seller")) {
+        if (!userSnapshot.exists()) {
           setError("Akun ini belum terdaftar sebagai penyedia jasa.");
           return;
         }

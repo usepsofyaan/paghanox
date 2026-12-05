@@ -22,6 +22,7 @@ export default function useAuthListener() {
             namaLengkap: userData?.namaLengkap ?? null,
             saldo: userData?.saldo ?? 0,
             role: userData?.role ?? "user", // Default ke "user" jika tidak ada
+            businessType: userData?.sellerProfile?.businessType,
           }),
         );
       } else {

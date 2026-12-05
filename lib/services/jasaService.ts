@@ -1,7 +1,6 @@
 import { auth, db } from "@/lib/firebase";
 import {
   equalTo,
-  get,
   onValue,
   orderByChild,
   push,
@@ -17,6 +16,7 @@ import type {
   JasaProvider,
   JasaService,
 } from "@/types/jasa";
+import { requireSellerBusinessType } from "@/lib/services/sellerAccess";
 
 type FirebaseRecord = Record<string, unknown>;
 type ListenerError = (error: Error) => void;
@@ -194,11 +194,7 @@ export async function publishJasaService(input: {
 }): Promise<string> {
   const user = auth.currentUser;
   if (!user) throw new Error("Silakan masuk terlebih dahulu.");
-  const userSnapshot = await get(ref(db, `users/${user.uid}`));
-  const role = userSnapshot.val()?.role;
-  if (!userSnapshot.exists() || (role !== "jasa" && role !== "seller")) {
-    throw new Error("Akun ini belum terdaftar sebagai penyedia jasa.");
-  }
+  await requireSellerBusinessType("service");
 
   const serviceRef = push(ref(db, "jasaServices"));
   const serviceId = serviceRef.key;

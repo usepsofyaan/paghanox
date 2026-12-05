@@ -29,7 +29,13 @@ export default function ProfileScreen() {
         if (data.role === "jasa") {
           router.push("/jasa-provider");
         } else if (data.role === "seller") {
-          router.push("/seller/dashboard");
+          if (data.sellerProfile?.businessType === "service") {
+            router.push("/jasa-provider");
+          } else if (data.sellerProfile?.businessType === "product") {
+            router.push("/seller/dashboard");
+          } else {
+            router.push("/seller/sell");
+          }
         } else {
           router.push("/seller/sell");
         }

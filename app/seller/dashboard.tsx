@@ -1,8 +1,8 @@
 import { Href, useRouter } from "expo-router";
 import { signOut } from "firebase/auth";
 import { get, ref } from "firebase/database";
-import { useEffect } from "react";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { Colors, Shadow } from "../../constants/theme";
 import { auth, db } from "../../lib/firebase";
@@ -13,35 +13,66 @@ export default function SellerDashboard() {
   const router = useRouter();
   const dispatch = useDispatch<AppDispatch>();
   const namaToko = useSelector((state: RootState) => state.seller.namaToko);
+  const [businessType, setBusinessType] = useState<"product" | null>(null);
+  const [loadingDashboard, setLoadingDashboard] = useState(true);
+  const [dashboardError, setDashboardError] = useState<string | null>(null);
 
   useEffect(() => {
-    const fetchNamaToko = async () => {
+    let active = true;
+    const loadDashboard = async () => {
       const uid = auth.currentUser?.uid;
-      if (!uid) return;
+      if (!uid) {
+        router.replace("/signin");
+        return;
+      }
 
-      // ✅ Ambil dari path: users/{uid}/sellerProfile/namaToko
-      const snapshot = await get(ref(db, `users/${uid}/sellerProfile/namaToko`));
+      try {
+        const snapshot = await get(ref(db, `users/${uid}`));
+        if (!active) return;
+        const userData = snapshot.val();
+        if (!snapshot.exists() || (userData.role !== "seller" && userData.role !== "jasa")) {
+          router.replace("/(tabs)/index");
+          return;
+        }
 
-      if (snapshot.exists()) {
-        dispatch(setNamaToko(snapshot.val()));
+        if (userData.role === "jasa" || userData.sellerProfile?.businessType === "service") {
+          router.replace("/jasa-provider");
+          return;
+        }
+
+        if (userData.sellerProfile?.businessType !== "product") {
+          router.replace("/seller/sell");
+          return;
+        }
+
+        setBusinessType("product");
+        const displayName = userData.sellerProfile?.namaToko ?? userData.namaLengkap ?? "";
+        if (displayName) dispatch(setNamaToko(displayName));
+      } catch (error) {
+        if (active) {
+          setDashboardError(error instanceof Error ? error.message : "Gagal memuat dashboard.");
+        }
+      } finally {
+        if (active) setLoadingDashboard(false);
       }
     };
 
-    if (!namaToko) {
-      fetchNamaToko();
-    }
-  }, []);
+    void loadDashboard();
+    return () => {
+      active = false;
+    };
+  }, [dispatch, router]);
 
   type MenuRoute = Href;
 
-  const menus: { title: string; route: MenuRoute; icon: string }[] = [
+  const productMenus: { title: string; route: MenuRoute; icon: string }[] = [
     { title: "Tambah Produk", route: "/seller/add-products" as Href, icon: "📦" },
     { title: "Daftar Produk", route: "/seller/seller-products" as Href, icon: "📦" },
     { title: "Pesanan Masuk", route: "/seller/orders/orders-screen" as Href, icon: "🧾" },
-    { title: "Kelola Jasaku", route: "/jasa-provider" as Href, icon: "🛠️" },
     { title: "Statistik Penjualan", route: "/seller/statistic" as Href, icon: "📊" },
     { title: "Pengaturan Toko", route: "/seller/settings" as Href, icon: "⚙️" },
   ];
+  const menus = businessType === "product" ? productMenus : [];
 
   const handleLogout = async () => {
     await signOut(auth);
@@ -61,14 +92,20 @@ export default function SellerDashboard() {
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.sectionTitle}>Menu Penjual</Text>
 
-        <View style={styles.grid}>
-          {menus.map((item, index) => (
-            <TouchableOpacity key={index} style={styles.card} onPress={() => router.push(item.route)}>
-              <Text style={styles.icon}>{item.icon}</Text>
-              <Text style={styles.cardTitle}>{item.title}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+        {loadingDashboard ? (
+          <ActivityIndicator size="large" color="#6366F1" style={styles.loading} />
+        ) : dashboardError ? (
+          <Text style={styles.errorText}>{dashboardError}</Text>
+        ) : (
+          <View style={styles.grid}>
+            {menus.map((item, index) => (
+              <TouchableOpacity key={index} style={styles.card} onPress={() => router.push(item.route)}>
+                <Text style={styles.icon}>{item.icon}</Text>
+                <Text style={styles.cardTitle}>{item.title}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
 
         {/* LOGOUT */}
         <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
@@ -105,6 +142,8 @@ const styles = StyleSheet.create({
   content: {
     padding: 20,
   },
+  loading: { paddingVertical: 28 },
+  errorText: { color: "#B91C1C", paddingVertical: 24 },
   sectionTitle: {
     fontSize: 18,
     fontWeight: "bold",

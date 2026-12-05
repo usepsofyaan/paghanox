@@ -5,7 +5,7 @@ import SellerProductCard from "../../components/SellerProductCard";
 import useSellerProducts from "../../hooks/use-seller-products";
 
 export default function SellerProductsScreen() {
-  const { products, loading, deleteProduct } = useSellerProducts();
+  const { products, loading, error, deleteProduct } = useSellerProducts();
   const router = useRouter();
 
   const confirmDelete = (item: any) => {
@@ -14,7 +14,13 @@ export default function SellerProductsScreen() {
       {
         text: "Hapus",
         style: "destructive",
-        onPress: () => deleteProduct(item),
+        onPress: async () => {
+          try {
+            await deleteProduct(item);
+          } catch (error) {
+            Alert.alert("Gagal menghapus produk", error instanceof Error ? error.message : "Terjadi kesalahan.");
+          }
+        },
       },
     ]);
   };
@@ -36,6 +42,7 @@ export default function SellerProductsScreen() {
       <SafeAreaView style={styles.container} edges={["top"]}>
       <Text style={styles.title}>Produk Saya</Text>
 
+      {error ? <Text style={styles.errorText}>{error}</Text> : null}
       <FlatList
         data={products}
         keyExtractor={(item) => item.id}
@@ -67,4 +74,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
+  errorText: { color: "#B91C1C", marginBottom: 12 },
 });

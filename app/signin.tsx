@@ -22,7 +22,13 @@ export default function SigninScreen() {
       if (user.role === "driver") {
         router.replace("/(driver)");
       } else if (user.role === "seller") {
-        router.replace("/seller/dashboard");
+        if (user.businessType === "service") {
+          router.replace("/jasa-provider");
+        } else if (user.businessType === "product") {
+          router.replace("/seller/dashboard");
+        } else {
+          router.replace("/seller/sell");
+        }
       } else if (user.role === "jasa") {
         router.replace("/jasa-provider");
       } else {
