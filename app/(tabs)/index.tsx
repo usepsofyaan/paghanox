@@ -7,7 +7,7 @@ import { RootState } from "@/redux/index";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Animated, Dimensions, FlatList, Image, ImageSourcePropType, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Alert, Animated, Dimensions, FlatList, Image, ImageSourcePropType, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useSelector } from "react-redux";
 
@@ -112,9 +112,12 @@ export default function HomeScreen() {
     router.push("/home/screens/select-service");
   };
 
-  const handleMenuPress = (menuId: string) => {
-    // Navigate to specific menu service
-    console.log(`Menu pressed: ${menuId}`);
+  const handleMenuPress = (route: string) => {
+    if (route === "/balanjo") {
+      Alert.alert("Balanjo", "Layanan Balanjo akan segera hadir.");
+      return;
+    }
+    router.push(route);
   };
 
   // Search handlers
@@ -129,9 +132,7 @@ export default function HomeScreen() {
 
   const handleSearchItemPress = (route: string) => {
     handleSearchClose();
-    if (route) {
-      router.push(route);
-    }
+    if (route) handleMenuPress(route);
   };
 
   // Animated values
@@ -163,6 +164,7 @@ export default function HomeScreen() {
     { id: "goobar", title: "Antau", icon: require("../../assets/images/services/antau-baghang.png"), color: "#1a1d7a", bg: "#7c7cde", route: "/goobar" },
     { id: "jasaku", title: "Jaso Awak", icon: require("../../assets/images/services/jaso-awak.png"), color: "#CA8A04", bg: "#FEF9C3", route: "/jasaku" },
     { id: "foodper", title: "Lapao", icon: require("../../assets/images/services/lapao-poghut.png"), color: "#BE123C", bg: "#FFE4E6", route: "/foodper" },
+    { id: "balanjo", title: "Balanjo", icon: require("../../assets/images/services/balanjo.png"), color: "#16A34A", bg: "#DCFCE7", route: "/balanjo" },
     { id: "gojper", title: "Poi Kamano", icon: require("../../assets/images/services/poi-kamano.png"), color: "#6366F1", bg: "#E0E7FF", route: "/gojper" },
   ];
 
@@ -400,31 +402,16 @@ export default function HomeScreen() {
           {/* ===== QUICK MENU ===== */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Menu Utama</Text>
-            <View style={styles.quickMenuGrid}>
-              {quickMenus.map((item, index) => (
-                <TouchableOpacity
-                  key={index}
-                  style={styles.quickMenuItem}
-                  activeOpacity={0.75}
-                  onPress={() => {
-                    if (item.title === "Lapao") {
-                      router.push("/foodper");
-                    } else if (item.title === "Poi Kamano") {
-                      router.push("/gojper");
-                    } else if (item.title === "Antau") {
-                      router.push("/goobar");
-                    } else if (item.title === "Jaso Awak") {
-                      router.push("/jasaku");
-                    }
-                  }}
-                >
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.quickMenuGrid}>
+              {quickMenus.map((item) => (
+                <TouchableOpacity key={item.id} style={styles.quickMenuItem} activeOpacity={0.75} onPress={() => handleMenuPress(item.route)}>
                   <View style={[styles.quickMenuIcon, { backgroundColor: item.bg }]}>
                     <Image source={item.icon} style={{ width: 50, height: 50 }} resizeMode="contain" />
                   </View>
                   <Text style={styles.quickMenuText}>{item.title}</Text>
                 </TouchableOpacity>
               ))}
-            </View>
+            </ScrollView>
           </View>
 
           {/* ===== BANNER PROMO ===== */}
@@ -936,11 +923,13 @@ const styles = StyleSheet.create({
   /* ---- QUICK MENU ---- */
   quickMenuGrid: {
     flexDirection: "row",
-    justifyContent: "space-between",
+    alignItems: "flex-start",
+    gap: 12,
+    paddingRight: 20,
   },
   quickMenuItem: {
     alignItems: "center",
-    width: (width - 60) / 4,
+    width: 68,
   },
   quickMenuIcon: {
     width: 60,
