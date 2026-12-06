@@ -7,14 +7,11 @@ import { RootState } from "@/redux/index";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Animated, Dimensions, FlatList, Image, ImageSourcePropType, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Alert, Animated, Dimensions, Image, ImageSourcePropType, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useSelector } from "react-redux";
 
 const { width } = Dimensions.get("window");
-
-type Role = "buyer" | "seller" | "courier";
-type IoniconName = React.ComponentProps<typeof Ionicons>["name"];
 
 type MenuItem = {
   id: string;
@@ -25,22 +22,11 @@ type MenuItem = {
   route: string;
 };
 
-type FeedItem = {
-  id: string;
-  title: string;
-  subtitle: string;
-  icon: IoniconName;
-  tag: string;
-  tagColor: string;
-};
-
 export default function HomeScreen() {
   const router = useRouter();
   const user = useSelector((state: RootState) => state.auth.user);
   const pickupFromRedux = useSelector(selectPickupLocation);
   const destinationFromRedux = useSelector(selectDestinationLocation);
-
-  const role: Role = "buyer";
 
   // Search modal state
   const [isSearchVisible, setIsSearchVisible] = useState(false);
@@ -183,75 +169,6 @@ export default function HomeScreen() {
   }, [searchQuery, products]);
 
   const isSearching = searchQuery.length > 0;
-
-  const feedData: FeedItem[] = useMemo(() => {
-    if (role === "buyer") {
-      return [
-        {
-          id: "1",
-          title: "Produk Terlaris Hari Ini",
-          subtitle: "Temukan pilihan terbaik dengan harga spesial",
-          icon: "flame-outline",
-          tag: "🔥 Trending",
-          tagColor: "#FF6B35",
-        },
-        {
-          id: "2",
-          title: "Promo Gratis Ongkir",
-          subtitle: "Berlaku untuk pembelian min. Rp50.000",
-          icon: "bicycle-outline",
-          tag: "🚚 Gratis Ongkir",
-          tagColor: "#EAB308",
-        },
-        {
-          id: "3",
-          title: "Produk Baru Untuk Anda",
-          subtitle: "Rekomendasi khusus berdasarkan minat kamu",
-          icon: "sparkles-outline",
-          tag: "✨ Baru",
-          tagColor: "#6366F1",
-        },
-      ];
-    }
-    if (role === "seller") {
-      return [
-        {
-          id: "1",
-          title: "3 Pesanan Perlu Diproses",
-          subtitle: "Segera konfirmasi agar pembeli tidak menunggu",
-          icon: "alert-circle-outline",
-          tag: "⚡ Segera",
-          tagColor: "#FF6B35",
-        },
-        {
-          id: "2",
-          title: "Penjualan Naik 20%",
-          subtitle: "Performa toko kamu meningkat hari ini",
-          icon: "trending-up-outline",
-          tag: "📈 Naik",
-          tagColor: "#EAB308",
-        },
-      ];
-    }
-    return [
-      {
-        id: "1",
-        title: "2 Order Siap Diantar",
-        subtitle: "Lokasi terdekat ada di Jl. Sudirman No. 12",
-        icon: "navigate-outline",
-        tag: "📍 Terdekat",
-        tagColor: "#6366F1",
-      },
-      {
-        id: "2",
-        title: "Target Hampir Tercapai",
-        subtitle: "Tinggal 3 pengiriman lagi untuk bonus harian",
-        icon: "trophy-outline",
-        tag: "🏆 Target",
-        tagColor: "#CA8A04",
-      },
-    ];
-  }, [role]);
 
   const firstName = (user?.namaLengkap || "Pengguna").split(" ")[0];
 
@@ -431,37 +348,6 @@ export default function HomeScreen() {
                 <Text style={styles.placeholderText}>Promo Spesial</Text>
               </View>
             </ScrollView>
-          </View>
-
-          {/* ===== DYNAMIC FEED ===== */}
-          <View style={[styles.section, { marginTop: 24 }]}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Aktivitas Terkini</Text>
-              <TouchableOpacity>
-                <Text style={styles.seeAll}>Selengkapnya →</Text>
-              </TouchableOpacity>
-            </View>
-
-            <FlatList
-              data={feedData}
-              keyExtractor={(item) => item.id}
-              scrollEnabled={false}
-              renderItem={({ item, index }) => (
-                <TouchableOpacity style={styles.feedCard} activeOpacity={0.85}>
-                  <View style={styles.feedIconWrap}>
-                    <Ionicons name={item.icon} size={22} color="#6366F1" />
-                  </View>
-                  <View style={styles.feedContent}>
-                    <Text style={styles.feedTitle}>{item.title}</Text>
-                    <Text style={styles.feedSubtitle}>{item.subtitle}</Text>
-                    <View style={[styles.feedTag, { backgroundColor: item.tagColor + "18" }]}>
-                      <Text style={[styles.feedTagText, { color: item.tagColor }]}>{item.tag}</Text>
-                    </View>
-                  </View>
-                  <Ionicons name="chevron-forward" size={18} color="#CBD5E1" />
-                </TouchableOpacity>
-              )}
-            />
           </View>
 
           {/* ===== BOTTOM CTA ===== */}
@@ -970,55 +856,6 @@ const styles = StyleSheet.create({
     color: "#6366F1",
     fontWeight: "700",
     fontSize: 15,
-  },
-
-  /* ---- FEED CARDS ---- */
-  feedCard: {
-    backgroundColor: "white",
-    borderRadius: 18,
-    padding: 16,
-    marginBottom: 12,
-    flexDirection: "row",
-    alignItems: "center",
-    shadowColor: "#6366F1",
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.08,
-    shadowRadius: 10,
-    elevation: 3,
-  },
-  feedIconWrap: {
-    width: 48,
-    height: 48,
-    borderRadius: 14,
-    backgroundColor: "#E0E7FF",
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: 14,
-  },
-  feedContent: {
-    flex: 1,
-  },
-  feedTitle: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: "#0D1B2A",
-    marginBottom: 3,
-  },
-  feedSubtitle: {
-    fontSize: 12,
-    color: "#6B7280",
-    marginBottom: 8,
-    lineHeight: 17,
-  },
-  feedTag: {
-    alignSelf: "flex-start",
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    borderRadius: 20,
-  },
-  feedTagText: {
-    fontSize: 11,
-    fontWeight: "700",
   },
 
   /* ---- CTA ---- */
