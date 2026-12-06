@@ -160,10 +160,10 @@ export default function HomeScreen() {
   }, []);
 
   const quickMenus: MenuItem[] = [
-    { id: "goobar", title: "Goobar", icon: require("../../assets/images/goobar.png"), color: "#1a1d7a", bg: "#7c7cde", route: "/goobar" },
-    { id: "jasaku", title: "Jasaku", icon: require("../../assets/images/jasaku.png"), color: "#CA8A04", bg: "#FEF9C3", route: "/jasaku" },
-    { id: "foodper", title: "Foodper", icon: require("../../assets/images/foodper.png"), color: "#BE123C", bg: "#FFE4E6", route: "/foodper" },
-    { id: "gojper", title: "Gojper", icon: require("../../assets/images/gojper.png"), color: "#6366F1", bg: "#E0E7FF", route: "/gojper" },
+    { id: "goobar", title: "Antau", icon: require("../../assets/images/services/antau-baghang.png"), color: "#1a1d7a", bg: "#7c7cde", route: "/goobar" },
+    { id: "jasaku", title: "Jaso Awak", icon: require("../../assets/images/services/jaso-awak.png"), color: "#CA8A04", bg: "#FEF9C3", route: "/jasaku" },
+    { id: "foodper", title: "Lapao", icon: require("../../assets/images/services/lapao-poghut.png"), color: "#BE123C", bg: "#FFE4E6", route: "/foodper" },
+    { id: "gojper", title: "Poi Kamano", icon: require("../../assets/images/services/poi-kamano.png"), color: "#6366F1", bg: "#E0E7FF", route: "/gojper" },
   ];
 
   // Search logic for menu services
@@ -407,19 +407,19 @@ export default function HomeScreen() {
                   style={styles.quickMenuItem}
                   activeOpacity={0.75}
                   onPress={() => {
-                    if (item.title === "Foodper") {
+                    if (item.title === "Lapao") {
                       router.push("/foodper");
-                    } else if (item.title === "Gojper") {
+                    } else if (item.title === "Poi Kamano") {
                       router.push("/gojper");
-                    } else if (item.title === "Goobar") {
+                    } else if (item.title === "Antau") {
                       router.push("/goobar");
-                    } else if (item.title === "Jasaku") {
+                    } else if (item.title === "Jaso Awak") {
                       router.push("/jasaku");
                     }
                   }}
                 >
                   <View style={[styles.quickMenuIcon, { backgroundColor: item.bg }]}>
-                    <Image source={item.icon} style={{ width: 50, height: 50 }} />
+                    <Image source={item.icon} style={{ width: 50, height: 50 }} resizeMode="contain" />
                   </View>
                   <Text style={styles.quickMenuText}>{item.title}</Text>
                 </TouchableOpacity>
@@ -943,8 +943,8 @@ const styles = StyleSheet.create({
     width: (width - 60) / 4,
   },
   quickMenuIcon: {
-    width: 58,
-    height: 58,
+    width: 60,
+    height: 60,
     borderRadius: 18,
     alignItems: "center",
     justifyContent: "center",
