@@ -58,7 +58,15 @@
       ],
       "expo-font",
       "expo-web-browser",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Paghanox memerlukan akses foto untuk mengunggah dokumen pendaftaran driver.",
+          "cameraPermission": "Paghanox memerlukan akses kamera untuk memotret dokumen pendaftaran driver.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

@@ -1,17 +1,29 @@
 import { useRouter } from "expo-router";
 import { createUserWithEmailAndPassword } from "firebase/auth";
-import { child, get, ref, set } from "firebase/database";
-import { useState } from "react";
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { child, get, ref, update } from "firebase/database";
+import { useRef, useState } from "react";
+import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import type { ImagePickerAsset } from "expo-image-picker";
+import { useAppDispatch } from "../hooks/redux";
 import { auth, db } from "../lib/firebase";
+import {
+  pickDriverDocumentFromGallery,
+  takeDriverDocumentPhoto,
+  uploadDriverDocument,
+  validateDriverDocumentImage,
+} from "../lib/services/driverDocumentService";
+import type { DriverDocumentType } from "../lib/services/driverDocumentService";
+import { setUser } from "../redux/slices/authSlices";
 
 export default function SignupDriverScreen() {
   const router = useRouter();
+  const dispatch = useAppDispatch();
 
   // Form state
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
+  const createdUidRef = useRef<string | null>(null);
 
   // Step 1: Account Data (pre-filled from signup page)
   const [namaLengkap, setNamaLengkap] = useState("");
@@ -23,14 +35,18 @@ export default function SignupDriverScreen() {
   const [showPassword, setShowPassword] = useState(false);
 
   // Step 2: Identity
-  const [selfieUrl, setSelfieUrl] = useState("");
+  const [documentImages, setDocumentImages] = useState<
+    Record<DriverDocumentType, ImagePickerAsset | null>
+  >({
+    selfie: null,
+    sim: null,
+    stnk: null,
+  });
   const [simNumber, setSimNumber] = useState("");
-  const [simImageUrl, setSimImageUrl] = useState("");
 
   // Step 3: Vehicle
   const [vehicleName, setVehicleName] = useState("");
   const [plateNumber, setPlateNumber] = useState("");
-  const [stnkImageUrl, setStnkImageUrl] = useState("");
 
   // Step 4: Services
   const [services, setServices] = useState({
@@ -83,6 +99,10 @@ export default function SignupDriverScreen() {
           Alert.alert("Perhatian", "Nomor SIM C minimal 12 digit");
           return false;
         }
+        if (!documentImages.selfie || !documentImages.sim) {
+          Alert.alert("Perhatian", "Foto selfie dan foto SIM C wajib diunggah");
+          return false;
+        }
         return true;
 
       case 3:
@@ -92,6 +112,10 @@ export default function SignupDriverScreen() {
         }
         if (!plateNumber.trim()) {
           Alert.alert("Perhatian", "Nomor polisi wajib diisi");
+          return false;
+        }
+        if (!documentImages.stnk) {
+          Alert.alert("Perhatian", "Foto STNK wajib diunggah");
           return false;
         }
         return true;
@@ -112,8 +136,10 @@ export default function SignupDriverScreen() {
   const checkUsernameExists = async () => {
     const snapshot = await get(child(ref(db), "users"));
     if (snapshot.exists()) {
-      const users = snapshot.val();
-      return Object.values(users).some((user: any) => user.username === username.toLowerCase());
+      const users = snapshot.val() as Record<string, { username?: string }>;
+      return Object.values(users).some(
+        (user) => user.username === username.trim().toLowerCase(),
+      );
     }
     return false;
   };
@@ -133,9 +159,80 @@ export default function SignupDriverScreen() {
   const handleBack = () => {
     if (step > 1) {
       setStep(step - 1);
+    } else if (createdUidRef.current) {
+      Alert.alert(
+        "Pendaftaran belum selesai",
+        "Akun sudah dibuat. Tetap di formulir ini dan coba unggah dokumen lagi.",
+      );
     } else {
       router.back();
     }
+  };
+
+  const pickDriverDocument = async (
+    documentType: DriverDocumentType,
+    source: "camera" | "gallery",
+  ) => {
+    try {
+      const asset =
+        source === "camera"
+          ? await takeDriverDocumentPhoto()
+          : await pickDriverDocumentFromGallery();
+      if (!asset) return;
+
+      validateDriverDocumentImage(asset);
+      setDocumentImages((current) => ({ ...current, [documentType]: asset }));
+    } catch (error) {
+      Alert.alert(
+        "Gagal memilih foto",
+        error instanceof Error ? error.message : "Tidak dapat memilih foto.",
+      );
+    }
+  };
+
+  const showDocumentPickerOptions = (documentType: DriverDocumentType) => {
+    Alert.alert("Pilih Foto", "Ambil foto atau pilih dari galeri.", [
+      { text: "Kamera", onPress: () => void pickDriverDocument(documentType, "camera") },
+      { text: "Galeri", onPress: () => void pickDriverDocument(documentType, "gallery") },
+      { text: "Batal", style: "cancel" },
+    ]);
+  };
+
+  const renderDocumentUpload = (
+    documentType: DriverDocumentType,
+    label: string,
+    icon: string,
+    hint: string,
+  ) => {
+    const asset = documentImages[documentType];
+
+    return (
+      <View style={styles.uploadSection}>
+        <Text style={styles.label}>{label}</Text>
+        <TouchableOpacity
+          style={styles.uploadBtn}
+          onPress={() => showDocumentPickerOptions(documentType)}
+          activeOpacity={0.85}
+        >
+          {asset ? (
+            <Image source={{ uri: asset.uri }} style={styles.uploadPreview} resizeMode="contain" />
+          ) : (
+            <Text style={styles.uploadIcon}>{icon}</Text>
+          )}
+          <Text style={styles.uploadText}>{asset ? "Ganti Foto" : `Pilih ${label}`}</Text>
+          <Text style={styles.uploadHint}>
+            {asset ? asset.fileName || "Foto siap diunggah" : hint}
+          </Text>
+        </TouchableOpacity>
+        {asset && (
+          <TouchableOpacity
+            onPress={() => setDocumentImages((current) => ({ ...current, [documentType]: null }))}
+          >
+            <Text style={styles.removeUploadText}>Hapus foto</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+    );
   };
 
   // Submit registration
@@ -143,95 +240,142 @@ export default function SignupDriverScreen() {
     try {
       setLoading(true);
 
-      // Check username
-      const usernameExists = await checkUsernameExists();
-      if (usernameExists) {
-        Alert.alert("Gagal", "Username sudah digunakan");
+      if (!documentImages.selfie || !documentImages.sim || !documentImages.stnk) {
+        Alert.alert("Perhatian", "Foto selfie, SIM C, dan STNK wajib dipilih");
         return;
       }
 
-      // Create auth user
-      const userCredential = await createUserWithEmailAndPassword(auth, email.trim(), password);
-      const user = userCredential.user;
+      let user = auth.currentUser;
+      if (createdUidRef.current) {
+        if (
+          !user ||
+          user.uid !== createdUidRef.current ||
+          user.email?.toLowerCase() !== email.trim().toLowerCase()
+        ) {
+          throw new Error("Sesi akun pendaftaran berubah. Silakan mulai ulang pendaftaran.");
+        }
+      } else {
+        const usernameExists = await checkUsernameExists();
+        if (usernameExists) {
+          Alert.alert("Gagal", "Username sudah digunakan");
+          return;
+        }
 
-      // Save to /users/{uid}
-      await set(ref(db, "users/" + user.uid), {
-        uid: user.uid,
-        namaLengkap: namaLengkap.trim(),
-        username: username.trim().toLowerCase(),
-        email: email.trim(),
-        noHP: noHP.trim(),
-        fotoProfil: "",
-        role: "driver",
-        isVerified: false,
-        createdAt: Date.now(),
-        updatedAt: Date.now(),
-      });
+        const userCredential = await createUserWithEmailAndPassword(
+          auth,
+          email.trim(),
+          password,
+        );
+        user = userCredential.user;
+        createdUidRef.current = user.uid;
+      }
 
-      // Save to /drivers/{uid}
-      await set(ref(db, "drivers/" + user.uid), {
-        uid: user.uid,
-        identity: {
-          selfieUrl: selfieUrl || "",
-          simNumber: simNumber.trim(),
-          simImageUrl: simImageUrl || "",
-          isIdentityVerified: false,
-          identityVerifiedAt: null,
-        },
-        vehicle: {
-          name: vehicleName.trim(),
-          plateNumber: plateNumber.trim().toUpperCase(),
-          stnkImageUrl: stnkImageUrl || "",
-          isVehicleVerified: false,
-          vehicleVerifiedAt: null,
-        },
-        services: {
-          goobar: services.goobar,
-          foodper: services.foodper,
-          gojper: services.gojper,
-        },
-        status: {
-          registrationStep: 4,
-          isAccountComplete: true,
-          isActive: false,
-          rejectionReason: null,
-        },
-        verification: {
-          overallStatus: "pending",
-          submittedAt: Date.now(),
-          reviewStartedAt: null,
-          approvedAt: null,
-          rejectedAt: null,
-          suspendedAt: null,
-          verifiedBy: null,
-          verifiedAt: null,
-        },
-        createdAt: Date.now(),
-        updatedAt: Date.now(),
-      });
+      if (!user) throw new Error("Akun belum berhasil dibuat.");
 
-      // Save to /driverServices/{serviceType}/{uid}
+      const idToken = await user.getIdToken();
+      const selfieUpload = await uploadDriverDocument(
+        documentImages.selfie,
+        "selfie",
+        idToken,
+      );
+      const simUpload = await uploadDriverDocument(documentImages.sim, "sim", idToken);
+      const stnkUpload = await uploadDriverDocument(documentImages.stnk, "stnk", idToken);
+
+      const now = Date.now();
+      const registrationUpdates: Record<string, unknown> = {
+        [`users/${user.uid}`]: {
+          uid: user.uid,
+          namaLengkap: namaLengkap.trim(),
+          username: username.trim().toLowerCase(),
+          email: email.trim(),
+          noHP: noHP.trim(),
+          fotoProfil: "",
+          role: "driver",
+          isVerified: false,
+          createdAt: now,
+          updatedAt: now,
+        },
+        [`drivers/${user.uid}`]: {
+          uid: user.uid,
+          identity: {
+            selfieFileId: selfieUpload.fileId,
+            simNumber: simNumber.trim(),
+            simImageFileId: simUpload.fileId,
+            isIdentityVerified: false,
+            identityVerifiedAt: null,
+          },
+          vehicle: {
+            name: vehicleName.trim(),
+            plateNumber: plateNumber.trim().toUpperCase(),
+            stnkImageFileId: stnkUpload.fileId,
+            isVehicleVerified: false,
+            vehicleVerifiedAt: null,
+          },
+          services: {
+            goobar: services.goobar,
+            foodper: services.foodper,
+            gojper: services.gojper,
+          },
+          status: {
+            registrationStep: 4,
+            isAccountComplete: true,
+            isActive: false,
+            rejectionReason: null,
+          },
+          verification: {
+            overallStatus: "pending",
+            submittedAt: now,
+            reviewStartedAt: null,
+            approvedAt: null,
+            rejectedAt: null,
+            suspendedAt: null,
+            verifiedBy: null,
+            verifiedAt: null,
+          },
+          createdAt: now,
+          updatedAt: now,
+        },
+      };
+
       if (services.goobar) {
-        await set(ref(db, "driverServices/goobar/" + user.uid), true);
+        registrationUpdates[`driverServices/goobar/${user.uid}`] = true;
       }
       if (services.foodper) {
-        await set(ref(db, "driverServices/foodper/" + user.uid), true);
+        registrationUpdates[`driverServices/foodper/${user.uid}`] = true;
       }
       if (services.gojper) {
-        await set(ref(db, "driverServices/gojper/" + user.uid), true);
+        registrationUpdates[`driverServices/gojper/${user.uid}`] = true;
       }
+
+      await update(ref(db), registrationUpdates);
+      dispatch(
+        setUser({
+          uid: user.uid,
+          email: user.email,
+          namaLengkap: namaLengkap.trim(),
+          saldo: 0,
+          role: "driver",
+        }),
+      );
 
       // Navigate to success page
       router.replace("/signup-driver-success");
-    } catch (error: any) {
-      if (error.code === "auth/email-already-in-use") {
+    } catch (error: unknown) {
+      const errorCode =
+        typeof error === "object" && error !== null && "code" in error
+          ? error.code
+          : undefined;
+      if (errorCode === "auth/email-already-in-use") {
         Alert.alert("Gagal", "Email sudah digunakan");
-      } else if (error.code === "auth/invalid-email") {
+      } else if (errorCode === "auth/invalid-email") {
         Alert.alert("Gagal", "Email tidak valid");
-      } else if (error.code === "auth/weak-password") {
+      } else if (errorCode === "auth/weak-password") {
         Alert.alert("Gagal", "Password terlalu lemah");
       } else {
-        Alert.alert("Gagal", "Terjadi kesalahan saat mendaftar");
+        Alert.alert(
+          "Gagal",
+          error instanceof Error ? error.message : "Terjadi kesalahan saat mendaftar.",
+        );
       }
     } finally {
       setLoading(false);
@@ -336,26 +480,13 @@ export default function SignupDriverScreen() {
                 <TextInput style={styles.input} placeholder="12 digit nomor SIM" placeholderTextColor="#94A3B8" value={simNumber} onChangeText={setSimNumber} keyboardType="number-pad" maxLength={16} />
               </View>
 
-              <View style={styles.uploadSection}>
-                <Text style={styles.label}>FOTO SELFIE</Text>
-                <TouchableOpacity style={styles.uploadBtn}>
-                  <Text style={styles.uploadIcon}>📷</Text>
-                  <Text style={styles.uploadText}>Pilih Foto Selfie</Text>
-                  <Text style={styles.uploadHint}>Format: JPG, PNG (Max 2MB)</Text>
-                </TouchableOpacity>
-              </View>
-
-              <View style={styles.uploadSection}>
-                <Text style={styles.label}>FOTO SIM C</Text>
-                <TouchableOpacity style={styles.uploadBtn}>
-                  <Text style={styles.uploadIcon}>🪪</Text>
-                  <Text style={styles.uploadText}>Pilih Foto SIM C</Text>
-                  <Text style={styles.uploadHint}>Pastikan foto jelas dan tidak buram</Text>
-                </TouchableOpacity>
-              </View>
+              {renderDocumentUpload("selfie", "FOTO SELFIE", "📷", "Maksimal 5 MB")}
+              {renderDocumentUpload("sim", "FOTO SIM C", "🪪", "Pastikan foto jelas dan tidak buram")}
 
               <View style={styles.infoBox}>
-                <Text style={styles.infoText}>📋 Pastikan foto SIM C masih berlaku dan data terlihat jelas.</Text>
+                <Text style={styles.infoText}>
+                  📋 Format JPG, PNG, atau WebP. Foto wajib terbaca jelas dan tidak terpotong.
+                </Text>
               </View>
             </>
           )}
@@ -376,17 +507,12 @@ export default function SignupDriverScreen() {
                 <TextInput style={styles.input} placeholder="Contoh: B 1234 ABC" placeholderTextColor="#94A3B8" value={plateNumber} onChangeText={(text) => setPlateNumber(text.toUpperCase())} autoCapitalize="characters" />
               </View>
 
-              <View style={styles.uploadSection}>
-                <Text style={styles.label}>FOTO STNK</Text>
-                <TouchableOpacity style={styles.uploadBtn}>
-                  <Text style={styles.uploadIcon}>📄</Text>
-                  <Text style={styles.uploadText}>Pilih Foto STNK</Text>
-                  <Text style={styles.uploadHint}>Pastikan foto STNK masih berlaku</Text>
-                </TouchableOpacity>
-              </View>
+              {renderDocumentUpload("stnk", "FOTO STNK", "📄", "Maksimal 5 MB")}
 
               <View style={styles.infoBox}>
-                <Text style={styles.infoText}>⚠️ Kendaraan harus sesuai dengan data di STNK.</Text>
+                <Text style={styles.infoText}>
+                  ⚠️ Kendaraan harus sesuai dengan data di STNK. Foto diunggah saat pendaftaran dikirim.
+                </Text>
               </View>
             </>
           )}
@@ -470,7 +596,12 @@ export default function SignupDriverScreen() {
 
           {/* Navigation Buttons */}
           <View style={styles.navButtons}>
-            <TouchableOpacity style={styles.btnBack} onPress={handleBack} activeOpacity={0.85}>
+            <TouchableOpacity
+              style={[styles.btnBack, loading && styles.btnDisabled]}
+              onPress={handleBack}
+              disabled={loading}
+              activeOpacity={0.85}
+            >
               <Text style={styles.btnBackText}>{step === 1 ? "Batal" : "Kembali"}</Text>
             </TouchableOpacity>
 
@@ -481,7 +612,7 @@ export default function SignupDriverScreen() {
               activeOpacity={0.85}
             >
               <Text style={styles.btnPrimaryText}>
-                {loading ? "Memproses..." : step === 4 ? "Daftar Sekarang" : "Lanjut"}
+                {loading ? "Mengunggah dokumen..." : step === 4 ? "Daftar Sekarang" : "Lanjut"}
               </Text>
             </TouchableOpacity>
           </View>
@@ -489,7 +620,18 @@ export default function SignupDriverScreen() {
           {/* Sign In link */}
           <View style={styles.signinRow}>
             <Text style={styles.signinText}>Sudah punya akun? </Text>
-            <TouchableOpacity onPress={() => router.push("/signin")}>
+            <TouchableOpacity
+              onPress={() => {
+                if (createdUidRef.current) {
+                  Alert.alert(
+                    "Pendaftaran belum selesai",
+                    "Akun sudah dibuat. Selesaikan pendaftaran driver terlebih dahulu.",
+                  );
+                  return;
+                }
+                router.push("/signin");
+              }}
+            >
               <Text style={styles.signinLink}>Masuk di sini</Text>
             </TouchableOpacity>
           </View>
@@ -665,6 +807,11 @@ const styles = StyleSheet.create({
     padding: 20,
     alignItems: "center",
   },
+  uploadPreview: {
+    width: "100%",
+    height: 160,
+    marginBottom: 8,
+  },
   uploadIcon: {
     fontSize: 28,
     marginBottom: 8,
@@ -678,6 +825,14 @@ const styles = StyleSheet.create({
   uploadHint: {
     fontSize: 11,
     color: "#94A3B8",
+    textAlign: "center",
+  },
+  removeUploadText: {
+    color: "#EF4444",
+    fontSize: 12,
+    fontWeight: "600",
+    textAlign: "right",
+    marginTop: 6,
   },
 
   /* Info Box */
